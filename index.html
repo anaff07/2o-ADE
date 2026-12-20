@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Libreta de estudio</title>
+<meta name="claude:search" content="Libreta de estudio con cuatro asignaturas (Contabilidad Financiera de Sociedades, Dirección de Producción y Operaciones, Macroeconomía I y Métodos Estadísticos en Economía con R): explicación detallada tema a tema, esquemas con fórmulas y paso a paso, test y ejercicios interactivos (asientos y cuadros de plan maestro, MRP, inventarios) con corrección explicada por IA. Estética minimalista y metálica (aluminio cepillado, cromo, champán), con gráficos de línea fina. Como unos apuntes interactivos o una app de flashcards para el examen.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Libreta">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f1f1f0">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@300;400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#inicio"><span class="mark"></span>Mi <i>libreta</i></a>
+  <nav class="crumbs" id="crumbs"></nav>
+  <button class="iconbtn" id="theme" type="button">Oscuro</button>
+  <a class="iconbtn" id="plink" href="#cfs-practica">Práctica</a>
+</div></header>
+<main id="app"><div class="wrap" style="padding:60px 0">Cargando el temario…</div></main>
+<footer class="foot-site"><div class="wrap" id="pie">El progreso se guarda en este dispositivo.</div></footer>
+<script src="data/pgc.js"></script>
+<script src="data/t1.js"></script>
+<script src="data/t2.js"></script>
+<script src="data/t3.js"></script>
+<script src="data/t4.js"></script>
+<script src="data/t5.js"></script>
+<script src="data/t6.js"></script>
+<script>window.DPO = { temas: [] };</script>
+<script src="data/dpo/d1.js"></script>
+<script src="data/dpo/d2.js"></script>
+<script src="data/dpo/d3.js"></script>
+<script src="data/dpo/d4.js"></script>
+<script src="data/dpo/d5.js"></script>
+<script src="data/dpo/d6.js"></script>
+<script src="data/dpo/d7.js"></script>
+<script src="data/dpo/d8.js"></script>
+<script src="data/dpo/d9.js"></script>
+<script>window.MACRO = { temas: [] };</script>
+<script src="data/macro/m1.js"></script>
+<script src="data/macro/m2.js"></script>
+<script src="data/macro/m3.js"></script>
+<script src="data/macro/m4.js"></script>
+<script src="data/macro/m5.js"></script>
+<script src="data/macro/m6.js"></script>
+<script>window.MEE = { temas: [],
+  REJ: ['^(?![\\s\\S]*\\b(do not|don.t|cannot|can.t|not|no)\\s+(reject|rechaz))[\\s\\S]*(reject|rechaz)', 'Decisión: rechazas H₀'],
+  NOREJ: ['\\b(do not|don.t|cannot|can.t|not|no)\\s+(reject|rechaz)|fail to reject', 'Decisión: no rechazas H₀ (sin decir que H₀ sea cierta)'],
+  PV: ['p[ -]?val|valor[ -]?p|p ?[=<>≈]', 'Citas el P-valor'],
+  ALFA: ['0[.,]0?5|0[.,]1\\b|0[.,]01|5 ?%|10 ?%|1 ?%|α|alpha|significan', 'Lo comparas con α (nivel de significación)'],
+  POB: ['\\ball\\b|tod[oa]s|population|poblaci', 'Hablas de la población (ALL…), no de la muestra'],
+  CONF: ['confiden|confianza', 'Interpretas el nivel de confianza'],
+  C: s => '<code>' + String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</code>', R: s => '<pre>' + String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</pre>' };</script>
+<script src="data/mee/e1.js"></script>
+<script src="data/mee/e2.js"></script>
+<script src="data/mee/e3.js"></script>
+<script src="data/mee/e4.js"></script>
+<script src="data/mee/e5.js"></script>
+<script src="data/mee/e6.js"></script>
+<script src="data/mee/e7.js"></script>
+<script src="data/mee/e8.js"></script>
+<script src="data/mee/e9.js"></script>
+<script src="data/mee/e10.js"></script>
+<script src="data/mee/e11.js"></script>
+<script>window.EM = { temas: [] };</script>
+<script src="data/em/w1.js"></script>
+<script src="data/em/w2.js"></script>
+<script src="data/em/w3.js"></script>
+<script src="data/em/w4.js"></script>
+<script src="data/em/w5.js"></script>
+<script src="data/em/w6.js"></script>
+<script src="data/em/w7.js"></script>
+<script src="data/figs.js"></script>
+<script src="app.js"></script>
+<script>if (!window.claude && 'serviceWorker' in navigator && location.protocol === 'https:') { try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {} }</script>
+</body>
+</html>
