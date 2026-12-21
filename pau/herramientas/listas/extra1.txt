@@ -28,3 +28,9 @@ serrano | cat:Francisco Serrano y Domínguez
 pavia | cat:Manuel Pavía y Lacy
 martinez-campos | cat:Arsenio Martínez de Campos y Antón
 pi-margall | file:Francesc Pi i Margall.jpg
+carmen-conde | cat:Carmen Conde
+champourcin | cat:Ernestina de Champourcín
+champourcin | cat:Ernestina de Champourcin
+gen27 | cat:Generation of '27
+residencia | cat:Residencia de Estudiantes
+coruna | cat:A Coruña | 960
