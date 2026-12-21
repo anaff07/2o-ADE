@@ -1,10 +1,10 @@
 /* Estética neutra: fondo gris claro, tarjetas blancas redondeadas, imágenes grandes, acento dorado suave */
-:root{color-scheme:light dark;
-  --bg:light-dark(#f2f2f0,#141414);--card:light-dark(#ffffff,#1c1c1c);--soft:light-dark(#e9e9e5,#242424);--line:light-dark(#dcdcd7,#2f2f2f);
-  --ink:light-dark(#161616,#ededea);--mute:light-dark(#6a6a64,#a3a39c);
-  --gold:light-dark(#a8854f,#d2b07a);--ac:var(--gold);
-  --ok:light-dark(#1f7a4a,#5bc88c);--ko:light-dark(#b8322f,#ff8a80);
-  --mk:light-dark(#f6e7a8,#5a4d1a);--mk2:light-dark(#dcebf7,#1e3a50);--mk3:light-dark(#f7dfe2,#4e2228);
+:root{--c4:#9a6410;--c3:#1f7a55;--c2:#b23a30;--c1:#2f5fa8;color-scheme:light dark;
+  --bg:#f2f2f0;--card:#ffffff;--soft:#e9e9e5;--line:#dcdcd7;
+  --ink:#161616;--mute:#6a6a64;
+  --gold:#a8854f;--ac:var(--gold);
+  --ok:#1f7a4a;--ko:#b8322f;
+  --mk:#f6e7a8;--mk2:#dcebf7;--mk3:#f7dfe2;
   --r:26px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -131,7 +131,7 @@ main{position:relative;z-index:0}
 .mk3{background:var(--mk3);border-radius:4px;padding:0 4px}
 .sub{text-decoration:underline;text-decoration-color:var(--gold);text-decoration-thickness:2px;text-underline-offset:3px}
 .cir{border:2px solid var(--gold);border-radius:999px;padding:0 7px;white-space:nowrap}
-.c1{color:light-dark(#2f5fa8,#86aef0)}.c2{color:light-dark(#b23a30,#ff8f80)}.c3{color:light-dark(#1f7a55,#6fd3a1)}.c4{color:light-dark(#9a6410,#f0b860)}
+.c1{color:var(--c1)}.c2{color:var(--c2)}.c3{color:var(--c3)}.c4{color:var(--c4)}
 .box{border-radius:16px;padding:14px 18px;margin:18px 0;background:var(--card);border:1px solid var(--line)}
 .box:before{display:block;font:600 12.5px Inter;margin-bottom:3px;color:var(--mute)}
 .box.def:before{content:"Definición";color:var(--gold)}
@@ -308,3 +308,7 @@ del{color:var(--ko)}ins{color:var(--ok);text-decoration:none;font-weight:600}
 .katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
 
 @media(max-width:700px){.top .wrap{flex-wrap:wrap;gap:0 12px;padding-top:6px}.nav{width:100%;margin-left:-12px;padding-bottom:4px}.nav a{padding:8px 12px}}
+
+/* modo oscuro sin light-dark(), para Safari 16 */
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#141414;--card:#1c1c1c;--soft:#242424;--line:#2f2f2f;--ink:#ededea;--mute:#a3a39c;--gold:#d2b07a;--ok:#5bc88c;--ko:#ff8a80;--mk:#5a4d1a;--mk2:#1e3a50;--mk3:#4e2228;--c1:#86aef0;--c2:#ff8f80;--c3:#6fd3a1;--c4:#f0b860}}
+:root[data-theme=dark]{--bg:#141414;--card:#1c1c1c;--soft:#242424;--line:#2f2f2f;--ink:#ededea;--mute:#a3a39c;--gold:#d2b07a;--ok:#5bc88c;--ko:#ff8a80;--mk:#5a4d1a;--mk2:#1e3a50;--mk3:#4e2228;--c1:#86aef0;--c2:#ff8f80;--c3:#6fd3a1;--c4:#f0b860}
