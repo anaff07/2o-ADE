@@ -137,5 +137,11 @@ window.PAU_IMG = {
 "aut": "Federico de Madrazo y Kuntz",
 "lic": "Public domain",
 "url": "https://commons.wikimedia.org/wiki/File:F._de_Madrazo_-_1879%2C_Nicol%C3%A1s_Salmer%C3%B3n_%28Congreso_de_los_Diputados%2C_Madrid%2C_131_x_96_cm%29.jpg"
+},
+"alfonso-xii": {
+"f": "Alfons_XII_(cropped).JPG",
+"aut": "Fernando Debás",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Alfons_XII_%28cropped%29.JPG"
 }
 };

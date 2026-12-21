@@ -23,3 +23,8 @@ marti | cat:José Martí
 martin-artajo | cat:Alberto Martín-Artajo
 seat-600 | cat:SEAT 600 | 960
 madoz | cat:Pascual Madoz
+freud | cat:Sigmund Freud
+serrano | cat:Francisco Serrano y Domínguez
+pavia | cat:Manuel Pavía y Lacy
+martinez-campos | cat:Arsenio Martínez de Campos y Antón
+pi-margall | file:Francesc Pi i Margall.jpg
