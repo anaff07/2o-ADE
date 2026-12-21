@@ -7,7 +7,7 @@ Cada línea de lista.txt:  clave | cat:Nombre de categoría   (usa la imagen pri
 Opcional, tras otra barra, el ancho (500 por defecto, 960 para portadas).
 Solo acepta dominio público, CC0, CC BY y CC BY-SA. Guarda autor y licencia para los créditos.
 """
-import urllib.error, hashlib, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, html
+import signal, urllib.error, hashlib, json, os, re, subprocess, sys, time, urllib.parse, urllib.request, html
 
 UA = 'StudyNotesImageFetcher/1.0 (low-volume educational use)'
 OK = re.compile(r'^(public domain|pd|cc0|cc[- ]by(-sa)?( \d\.\d)?( [a-z-]+)?)$', re.I)
@@ -45,6 +45,19 @@ def from_cat(cat):
         return None
     m = re.search(r'href="/wiki/(File:[^"]+)"', s[i:i + 9000])
     return urllib.parse.unquote(m.group(1))[5:] if m else None
+
+
+def buscar_cat(q):
+    """Si la categoría no existe con ese nombre, usa el buscador de Commons (solo categorías) y prueba la primera."""
+    s = get('https://commons.wikimedia.org/w/index.php?title=Special:Search&ns14=1&fulltext=1&search=' + urllib.parse.quote(q)).decode('utf8', 'ignore')
+    for m in re.findall(r'mw-search-result-heading"><a href="/wiki/Category:([^"]+)"', s)[:2]:
+        try:
+            n = from_cat(urllib.parse.unquote(m))
+            if n:
+                return n
+        except urllib.error.HTTPError:
+            pass
+    return None
 
 
 def info(name):
@@ -97,8 +110,19 @@ def main(lista, outdir, outjs):
         want = int(parts[2]) if len(parts) > 2 else 500
         if key in data and os.path.exists(f'{outdir}/{key}.jpg'):
             continue
+        def _limite(*_):
+            raise TimeoutError('más de 240 s')
+        signal.signal(signal.SIGALRM, _limite)
+        signal.alarm(240)  # nunca quedarse colgado en una imagen
         try:
-            name = from_cat(srcspec[4:]) if srcspec.startswith('cat:') else srcspec[5:]
+            if srcspec.startswith('cat:'):
+                try:
+                    name = from_cat(srcspec[4:])
+                except urllib.error.HTTPError:
+                    name = None
+                name = name or buscar_cat(srcspec[4:])
+            else:
+                name = srcspec[5:]
             if not name:
                 print('SIN IMAGEN', key, srcspec); continue
             lic, aut, src, width = info(name)
@@ -121,6 +145,8 @@ im.save({f"{outdir}/{key}.jpg"!r},quality=80,optimize=True,progressive=True)''']
             time.sleep(1)
         except Exception as e:
             print('ERROR', key, srcspec, e)
+        finally:
+            signal.alarm(0)
     save(data, outjs)
 
 
