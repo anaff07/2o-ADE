@@ -1,0 +1,25 @@
+home | cat:Ciutat de les Arts i les Ciències | 960
+home | file:Ciudad de las Artes y las Ciencias, Valencia, España, 2014-06-29, DD 06.JPG | 960
+hero-mat | cat:Museu de les Ciències Príncep Felip | 960
+hero-mat | cat:Museu de les Ciències | 960
+hero-dib | cat:L'Hemisfèric | 960
+hero-dib | cat:Pont de l'Assut de l'Or | 960
+hero-hesp | cat:Promulgación de la Constitución de 1812 (Viniegra) | 960
+hero-hesp | cat:Cortes of Cádiz | 960
+hero-ing | cat:Big Ben | 960
+hero-ing | cat:Tower Bridge | 960
+godoy | cat:Manuel de Godoy
+godoy | cat:Manuel Godoy, Prince of the Peace
+dos-mayo | file:El dos de mayo de 1808 en Madrid.jpg | 960
+dos-mayo | cat:The Second of May 1808 (Goya) | 960
+torrijos | file:Fusilamiento de Torrijos (Gisbert).jpg | 960
+torrijos | cat:Fusilamiento de Torrijos y sus compañeros en las playas de Málaga | 960
+carlos-isidro | cat:Infante Carlos, Count of Molina
+carlos-isidro | cat:Carlos María Isidro de Borbón
+costa | cat:Joaquín Costa
+don-juan | cat:Infante Juan, Count of Barcelona
+lopez-rodo | cat:Laureano López Rodó
+marti | cat:José Martí
+martin-artajo | cat:Alberto Martín-Artajo
+seat-600 | cat:SEAT 600 | 960
+madoz | cat:Pascual Madoz

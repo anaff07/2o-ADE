@@ -12,18 +12,31 @@
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <a class="brand" href="#inicio"><span class="logo" aria-hidden="true"></span>PAU <b>2027</b></a>
-  <nav class="crumbs" id="crumbs"></nav>
+  <a class="brand" href="#inicio"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 27V9l6-4v22M12 27V3l7 4v20M21 27V12l5 3v12M2 27h26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><span><b>PAU 2027</b><small>Comunitat Valenciana</small></span></a>
+  <nav class="nav" aria-label="Asignaturas"><a href="#mat">Matemáticas</a><a href="#fis">Física</a><a href="#dib">Dibujo</a><a href="#cast">Castellano</a><a href="#ing">Inglés</a><a href="#hfil">Filosofía</a><a href="#hesp">Historia</a></nav>
 </div></header>
 <main id="app"><div class="wrap pad">Cargando…</div></main>
-<footer class="pie"><div class="wrap">Exámenes, criterios y temario: fuentes oficiales de la Generalitat Valenciana (universitats.gva.es, DOGV). Tu progreso se guarda en este dispositivo.</div></footer>
+<footer class="pie"><div class="wrap">Exámenes, criterios y temario: fuentes oficiales de la Generalitat Valenciana (universitats.gva.es, DOGV). Imágenes de Wikimedia Commons con licencia libre (créditos al pie de cada página). Tu progreso se guarda en este dispositivo.</div></footer>
 <script src="vendor/katex/katex.min.js"></script>
 <script src="vendor/katex/auto-render.min.js"></script>
 <script src="data/asignaturas.js"></script>
 <script src="data/examenes.js"></script>
+<script src="data/imagenes.js"></script>
+<script src="ui.js"></script>
 <script>window.TEMAS = [];</script>
-<script src="data/temas/mat-algebra.js"></script>
+<!-- TEMAS -->
+<script src="data/temas/hesp-antiguo-regimen.js"></script>
+<script src="data/temas/hesp-crisis-restauracion.js"></script>
+<script src="data/temas/hesp-franquismo-final.js"></script>
+<script src="data/temas/hesp-guerra-civil.js"></script>
+<script src="data/temas/hesp-isabel-ii.js"></script>
+<script src="data/temas/hesp-posguerra.js"></script>
+<script src="data/temas/hesp-restauracion.js"></script>
 <script src="data/temas/hesp-segunda-republica.js"></script>
+<script src="data/temas/hesp-sexenio.js"></script>
+<script src="data/temas/hesp-transicion.js"></script>
+<script src="data/temas/mat-algebra.js"></script>
+<!-- /TEMAS -->
 <script src="app.js"></script>
 </body>
 </html>

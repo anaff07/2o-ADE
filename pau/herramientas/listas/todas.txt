@@ -1,0 +1,142 @@
+# ---- Portadas (960) ----
+home | cat:Hemisfèric | 960
+hero-mat | cat:Museu de les Ciències Príncipe Felipe | 960
+hero-fis | cat:L'Àgora | 960
+hero-dib | cat:Assut de l'Or Bridge | 960
+hero-hesp | cat:La promulgación de la Constitución de 1812 | 960
+hero-hfil | file:Sanzio_01.jpg | 960
+hero-cast | cat:Biblioteca Nacional de España | 960
+hero-ing | cat:Palace of Westminster | 960
+# ---- Historia de España ----
+carlos-iv | cat:Charles IV of Spain
+fernando-vii | cat:Ferdinand VII of Spain
+jose-bonaparte | cat:Joseph Bonaparte
+godoy | cat:Manuel Godoy
+riego | cat:Rafael del Riego
+tres-mayo | file:El_Tres_de_Mayo,_by_Francisco_de_Goya,_from_Prado_thin_black_margin.jpg | 960
+dos-mayo | cat:The Second of May 1808 | 960
+bolivar | cat:Simón Bolívar
+isabel-ii | cat:Isabella II of Spain
+maria-cristina-borbon | cat:Maria Christina of the Two Sicilies
+carlos-isidro | cat:Infante Carlos María Isidro of Spain
+espartero | cat:Baldomero Espartero
+narvaez | cat:Ramón María Narváez
+odonnell | cat:Leopoldo O'Donnell
+mendizabal | cat:Juan Álvarez Mendizábal
+zumalacarregui | cat:Tomás de Zumalacárregui
+prim | cat:Juan Prim
+serrano | cat:Francisco Serrano, 1st Duke of la Torre
+amadeo | cat:Amadeo I of Spain
+pi-margall | cat:Francesc Pi i Margall
+castelar | cat:Emilio Castelar
+figueras | cat:Estanislao Figueras
+salmeron | cat:Nicolás Salmerón
+pavia | cat:Manuel Pavía y Rodríguez de Alburquerque
+martinez-campos | cat:Arsenio Martínez Campos
+alfonso-xii | cat:Alfonso XII of Spain
+canovas | cat:Antonio Cánovas del Castillo
+sagasta | cat:Práxedes Mateo Sagasta
+maria-cristina-habsburgo | cat:Maria Christina of Austria
+pablo-iglesias | cat:Pablo Iglesias Posse
+sabino-arana | cat:Sabino Arana
+prat-riba | cat:Enric Prat de la Riba
+jose-marti | cat:José Martí
+maine | cat:USS Maine (ACR-1)
+alfonso-xiii | cat:Alfonso XIII of Spain
+maura | cat:Antonio Maura
+canalejas | cat:José Canalejas
+primo-rivera | cat:Miguel Primo de Rivera
+cambo | cat:Francesc Cambó
+abd-el-krim | cat:Abd el-Krim
+dato | cat:Eduardo Dato
+semana-tragica | cat:Tragic Week (Spain)
+lerroux | cat:Alejandro Lerroux
+azana | cat:Manuel Azaña
+alcala-zamora | cat:Niceto Alcalá-Zamora
+campoamor | cat:Clara Campoamor
+victoria-kent | cat:Victoria Kent
+largo-caballero | cat:Francisco Largo Caballero
+gil-robles | cat:José María Gil-Robles y Quiñones
+jose-antonio | cat:José Antonio Primo de Rivera
+calvo-sotelo | cat:José Calvo Sotelo
+companys | cat:Lluís Companys
+sanjurjo | cat:José Sanjurjo
+proclamacion-republica | cat:Proclamation of the Second Spanish Republic | 960
+franco | cat:Francisco Franco
+mola | cat:Emilio Mola
+negrin | cat:Juan Negrín
+queipo | cat:Gonzalo Queipo de Llano
+durruti | cat:Buenaventura Durruti
+pasionaria | cat:Dolores Ibárruri
+guernica-bombardeo | cat:Bombing of Guernica | 960
+brigadas | cat:International Brigades | 960
+serrano-suner | cat:Ramón Serrano Suñer
+carrero | cat:Luis Carrero Blanco
+juan-borbon | cat:Infante Juan, Count of Barcelona
+hendaya | cat:Meeting at Hendaye | 960
+fraga | cat:Manuel Fraga
+arias-navarro | cat:Carlos Arias Navarro
+camacho | cat:Marcelino Camacho
+juan-carlos | cat:Juan Carlos I of Spain
+suarez | cat:Adolfo Suárez
+fernandez-miranda | cat:Torcuato Fernández-Miranda
+carrillo | cat:Santiago Carrillo
+felipe-gonzalez | cat:Felipe González
+tejero | cat:Antonio Tejero
+gutierrez-mellado | cat:Manuel Gutiérrez Mellado
+tarradellas | cat:Josep Tarradellas
+constitucion-1978 | cat:Spanish Constitution of 1978 | 960
+# ---- Filosofía ----
+tales | cat:Thales of Miletus
+heraclito | cat:Heraclitus
+parmenides | cat:Parmenides
+pitagoras | cat:Pythagoras
+democrito | cat:Democritus
+protagoras | cat:Protagoras
+gorgias | cat:Gorgias
+socrates | cat:Socrates
+aspasia | cat:Aspasia
+platon | cat:Plato
+aristoteles | cat:Aristotle
+epicuro | cat:Epicurus
+zenon | cat:Zeno of Citium
+muerte-socrates | cat:The Death of Socrates (David) | 960
+agustin | cat:Augustine of Hippo
+hipatia | cat:Hypatia
+aquino | cat:Thomas Aquinas
+ockham | cat:William of Ockham
+descartes | cat:René Descartes
+hume | cat:David Hume
+locke | cat:John Locke
+hobbes | cat:Thomas Hobbes
+kant | cat:Immanuel Kant
+rousseau | cat:Jean-Jacques Rousseau
+wollstonecraft | cat:Mary Wollstonecraft
+gouges | cat:Olympe de Gouges
+marx | cat:Karl Marx
+nietzsche | cat:Friedrich Nietzsche
+beauvoir | cat:Simone de Beauvoir
+weil | cat:Simone Weil
+arendt | cat:Hannah Arendt
+ortega | cat:José Ortega y Gasset
+# ---- Lengua y Literatura ----
+pardo-bazan | cat:Emilia Pardo Bazán
+mihura | cat:Miguel Mihura
+lorca | cat:Federico García Lorca
+alberti | cat:Rafael Alberti
+cernuda | cat:Luis Cernuda
+aleixandre | cat:Vicente Aleixandre
+guillen | cat:Jorge Guillén
+salinas | cat:Pedro Salinas
+damaso | cat:Dámaso Alonso
+gerardo-diego | cat:Gerardo Diego
+prados | cat:Emilio Prados
+altolaguirre | cat:Manuel Altolaguirre
+concha-mendez | cat:Concha Méndez
+maruja-mallo | cat:Maruja Mallo
+gongora | cat:Luis de Góngora
+zola | cat:Émile Zola
+galdos | cat:Benito Pérez Galdós
+clarin | cat:Leopoldo Alas
+jardiel | cat:Enrique Jardiel Poncela
+nebrija | cat:Antonio de Nebrija

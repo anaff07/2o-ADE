@@ -34,74 +34,103 @@ function pctAsig(a) {
 function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   window.scrollTo(0, 0);
-  if (h === 'inicio') return home();
-  const a = asig(h.split('-')[0]);
-  if (!a) return home();
-  if (h === a.id) return subject(a, 'temas');
-  if (h === a.id + '-pau') return subject(a, 'pau');
-  if (h === a.id + '-examenes') return subject(a, 'examenes');
-  const t = TEMAS.find(t => h === t.id || h.startsWith(t.id + '-'));
-  if (t) return tema(t, h.slice(t.id.length + 1) || 'explica');
-  return subject(a, 'temas');
+  let r;
+  if (h === 'inicio') r = home();
+  else {
+    const a = asig(h.split('-')[0]);
+    if (!a) r = home();
+    else if (h === a.id) r = subject(a, 'temas');
+    else if (h === a.id + '-pau') r = subject(a, 'pau');
+    else if (h === a.id + '-examenes') r = subject(a, 'examenes');
+    else { const t = TEMAS.find(t => h === t.id || h.startsWith(t.id + '-')); r = t ? tema(t, h.slice(t.id.length + 1) || 'explica') : subject(a, 'temas'); }
+  }
+  document.querySelectorAll('.nav a').forEach(x => x.classList.toggle('on', h.split('-')[0] === x.getAttribute('href').slice(1)));
+  creditos();
+  return r;
 }
-function crumbs(items) { $('#crumbs').innerHTML = items.map(([h, l]) => `<span><a href="#${h}">${esc(l)}</a></span>`).join(''); }
+function crumbs(items) { return items.length ? `<nav class="crumbs" aria-label="Ruta"><span><a href="#inicio">Inicio</a></span>${items.map(([h, l]) => `<span><a href="#${h}">${esc(l)}</a></span>`).join('')}</nav>` : ''; }
+const heroImg = k => { const s = window.imgSrc(k); return s ? `<img src="${s}" alt="" data-k="${k}">` : ''; };
+const nTemas = () => TEMAS.filter(t => t.explica).length;
+
+/* créditos de las imágenes que hay en pantalla */
+function creditos() {
+  const ks = [...new Set([...app.querySelectorAll('img[data-k]')].map(i => i.dataset.k))].filter(k => window.PAU_IMG[k]);
+  if (!ks.length) return;
+  app.insertAdjacentHTML('beforeend', `<div class="wrap"><details class="creds"><summary>Créditos de las imágenes (${ks.length})</summary><ul>${ks.map(k => { const c = window.PAU_IMG[k]; return `<li>${esc(c.f.replace(/_/g, ' ').replace(/\.\w+$/, ''))} — ${esc(c.aut)} · ${esc(c.lic)} · <a href="${esc(c.url)}" target="_blank" rel="noopener">Wikimedia Commons</a></li>`; }).join('')}</ul></details></div>`);
+}
 
 /* ---------- portada ---------- */
 function home() {
-  crumbs([]);
   document.documentElement.style.removeProperty('--c');
-  const d = daysTo(FECHAS.ordinaria.ini);
+  const d = Math.max(0, daysTo(FECHAS.ordinaria.ini));
   const nEx = Object.values(EXA).reduce((s, v) => s + v.length, 0);
-  app.innerHTML = `
-  <section class="hero"><div class="wrap">
-    <div>
-      <h1>Prepara la PAU 2027 tema a tema</h1>
-      <p>Explicación detallada, esquema exprés y ejercicios sacados de exámenes reales de la Comunitat Valenciana, corregidos con los criterios oficiales.</p>
-      <div class="count">
-        <div><b>${d > 0 ? d : 0}</b>días para la PAU<br>${esc(FECHAS.ordinaria.txt)}</div>
-        <div><b>${nEx}</b>exámenes oficiales<br>desde 2010, con criterios</div>
-      </div>
+  const total = ASIG.reduce((s, a) => s + (a.plan || []).length, 0);
+  app.innerHTML = `<div class="wrap">
+  <section class="hero">${heroImg('home') || heroImg('hero-hfil')}<div class="in">
+    <h1>Prepara la PAU 2027 <span class="gold">tema a tema</span></h1>
+    <p>Explicaciones con imágenes, esquemas exprés y ejercicios de exámenes reales de la Comunitat Valenciana, corregidos con los criterios oficiales.</p>
+    <button class="pillbtn" id="go">Empezar a estudiar</button></div></section>
+
+  <section class="sec two">
+    <div><h2>Tu PAU, en un solo sitio</h2>
+      <p class="lead">Siete asignaturas con el temario oficial (Decreto 108/2022), el formato exacto del examen de 2027 y todos los exámenes oficiales desde 2010 con sus criterios de corrección. Tu progreso se guarda en este dispositivo.</p>
+      <p class="lead">Convocatoria ordinaria: <b style="color:var(--ink)">${esc(FECHAS.ordinaria.txt)}</b>. Extraordinaria: ${esc(FECHAS.extraordinaria.txt)}.</p></div>
+    <div class="stats">
+      <div><b>${d}</b><span>días para la PAU</span></div>
+      <div><b>${nEx}</b><span>exámenes oficiales con enlace</span></div>
+      <div><b>${nTemas()}<span style="font-size:.45em;color:var(--mute)"> / ${total}</span></b><span>temas listos</span></div>
+      <div><b>7</b><span>asignaturas</span></div>
     </div>
-    ${heroArt()}
-  </div></section>
-  <div class="wrap"><div class="asigs">${ASIG.map(a => {
-    const ts = temasDe(a.id), listos = ts.filter(t => t.explica).length, p = pctAsig(a);
-    return `<a class="asig" href="#${a.id}" style="--c:${a.color}">
-      <span class="dot">${esc(a.corto.slice(0, 2))}</span>
-      <h3>${esc(a.nombre)}</h3>
-      <small>${listos} de ${ts.length} temas disponibles · ${EXA[a.id]?.length || 0} exámenes</small>
-      <div class="bar" title="Progreso ${p}%"><i style="width:${p}%"></i></div></a>`;
-  }).join('')}</div></div>`;
-}
-function heroArt() {
-  return `<svg viewBox="0 0 420 300" role="img" aria-label="Hoja de examen con una pregunta resuelta paso a paso">
-    <rect x="70" y="30" width="250" height="250" rx="10" fill="var(--bg)" stroke="var(--line)" transform="rotate(-5 195 155)"/>
-    <rect x="96" y="22" width="250" height="256" rx="10" fill="var(--bg)" stroke="var(--line)"/>
-    <rect x="96" y="22" width="250" height="40" rx="10" fill="#3b6fd4"/><rect x="96" y="50" width="250" height="12" fill="#3b6fd4"/>
-    <text x="114" y="48" fill="#fff" font-family="Inter Tight" font-weight="600" font-size="15">PRUEBA DE ACCESO · 2027</text>
-    ${[0, 1, 2, 3].map(i => `<circle cx="122" cy="${92 + i * 44}" r="11" fill="${['#18864b', '#18864b', '#3b6fd4', 'var(--line)'][i]}"/>
-      ${i < 2 ? `<path d="M116 ${92 + i * 44}l4 4 8-8" stroke="#fff" stroke-width="2.4" fill="none"/>` : ''}
-      <rect x="144" y="${84 + i * 44}" width="${[170, 130, 150, 110][i]}" height="7" rx="3.5" fill="var(--line)"/>
-      <rect x="144" y="${97 + i * 44}" width="${[110, 150, 90, 130][i]}" height="7" rx="3.5" fill="var(--line)" opacity=".6"/>`).join('')}
-    <g transform="translate(300 196) rotate(28)"><rect x="-7" y="-70" width="14" height="96" rx="3" fill="#c79a2b"/><path d="M-7 26h14l-7 16z" fill="#f2d9a6"/><path d="M-2.5 36h5l-2.5 6z" fill="var(--ink)"/><rect x="-7" y="-78" width="14" height="10" rx="3" fill="#b8457a"/></g>
-    <text x="230" y="286" font-family="Caveat" font-size="22" fill="#3b6fd4">¡paso a paso!</text>
-  </svg>`;
+  </section>
+  <div class="strip">${ASIG.map(a => `<a href="#${a.id}">${window.icono(a.id)}${esc(a.corto)}</a>`).join('')}</div>
+
+  <section class="sec cat-layout" id="asigs">
+    <div><h2>Tus asignaturas</h2><p class="lead">Elige una para ver sus temas, cómo es el examen y el banco de exámenes.</p></div>
+    <div><div class="rail" id="rail">${ASIG.map(a => {
+      const ts = temasDe(a.id), listos = ts.filter(t => t.explica).length, p = pctAsig(a), im = window.imgSrc('hero-' + a.id);
+      return `<a class="pcard" href="#${a.id}"><div class="ph">${im ? `<img src="${im}" alt="" loading="lazy" data-k="hero-${a.id}">` : `<div class="ico">${window.icono(a.id)}</div>`}
+        <div class="tags"><span>${listos}/${ts.length} temas</span></div></div>
+        <h3>${esc(a.nombre)}</h3><small>${EXA[a.id]?.length || 0} exámenes oficiales · ${p}% hecho</small><div class="bar"><i style="width:${p}%"></i></div></a>`;
+    }).join('')}</div>
+    <div class="arrows"><button id="prev" aria-label="Anterior"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="next" aria-label="Siguiente"><svg width="18" height="18" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2"/></svg></button></div></div>
+  </section>
+
+  <section class="sec">
+    <div class="sec-h"><div><h2>Cómo estudiar cada tema</h2><p class="lead" style="margin:0">El mismo método en todas las asignaturas, de la teoría al examen real.</p></div></div>
+    <div class="how">
+      <div class="picwrap"><div class="pic">${heroImg('hero-hesp') || heroImg('hero-hfil')}</div><div class="badge">Método en 5 pasos</div></div>
+      <ol class="steplist">${[
+        ['M4 5h16v14H4zM8 9h8M8 13h6', 'Explicación detallada', 'Con imágenes de los personajes y los hechos, mapas, líneas del tiempo y el texto marcado como en unos buenos apuntes.'],
+        ['M5 6h14M5 12h10M5 18h6', 'Esquema exprés', 'Lo esencial del tema en una sola pantalla, para repasar justo antes del examen.'],
+        ['M5 12l4 4 10-10', 'Test y problemas guiados', 'Preguntas rápidas de teoría y, en Matemáticas, Física y Dibujo, resolución paso a paso eligiendo el siguiente paso.'],
+        ['M6 4h9l3 3v13H6zM9 12h6M9 16h4', 'Examen tipo PAU corregido', 'Preguntas reales de años anteriores; la IA te corrige con los criterios oficiales, faltas de ortografía incluidas.'],
+        ['M4 7h16M4 12h16M4 17h16', 'Banco de exámenes oficiales', 'Todos los exámenes desde 2010 con sus criterios, para practicar el examen completo.']
+      ].map(([d, h, p]) => `<li><span class="i"><svg viewBox="0 0 24 24"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><h3>${h}</h3><p>${p}</p></div></li>`).join('')}</ol>
+    </div>
+  </section></div>`;
+  $('#go').onclick = () => $('#asigs').scrollIntoView({ behavior: 'smooth' });
+  const rail = $('#rail'), step = () => rail.firstElementChild.getBoundingClientRect().width + 14;
+  $('#prev').onclick = () => rail.scrollBy({ left: -step(), behavior: 'smooth' });
+  $('#next').onclick = () => rail.scrollBy({ left: step(), behavior: 'smooth' });
 }
 
 /* ---------- asignatura ---------- */
 function subject(a, tab) {
   document.documentElement.style.setProperty('--c', a.color);
-  crumbs([[a.id, a.corto]]);
   const tabs = [['temas', 'Temas', a.id], ['pau', 'El examen PAU 2027', a.id + '-pau'], ['examenes', 'Exámenes oficiales', a.id + '-examenes']];
-  app.innerHTML = `<section class="shead" style="--c:${a.color}"><div class="wrap">
-    <h1>${esc(a.nombre)}</h1><p>${esc(a.formato.resumen)}</p>
-    <div class="tabs">${tabs.map(([k, l, h]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#${h}">${l}</a>`).join('')}</div>
-  </div></section><div class="wrap" id="sbody"></div>`;
+  const ts = temasDe(a.id);
+  app.innerHTML = `<div class="wrap">${crumbs([[a.id, a.corto]])}
+  <section class="hero sm">${heroImg('hero-' + a.id)}<div class="in"><h1>${esc(a.nombre)}</h1><p>${esc(a.formato.resumen)}</p>
+    <div class="meta"><span>${ts.filter(t => t.explica).length} de ${ts.length} temas listos</span><span>${EXA[a.id]?.length || 0} exámenes oficiales</span></div></div></section>
+  <div class="headrow"><div class="tabs">${tabs.map(([k, l, h]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#${h}">${l}</a>`).join('')}</div></div>
+  <div id="sbody"></div></div>`;
   const b = $('#sbody');
-  if (tab === 'temas') b.innerHTML = `<div class="temas">${temasDe(a.id).map((t, i) => {
-    const ok = !!t.explica, p = prog(t.id);
-    const st = !ok ? '<span class="pill">En preparación</span>' : (p.ej ? '<span class="pill ok">Ejercicios hechos</span>' : p.leido ? '<span class="pill ok">Leído</span>' : '<span class="pill">Disponible</span>');
-    return `<a class="tema ${ok ? '' : 'off'}" ${ok ? `href="#${t.id}"` : ''}><span class="n">${i + 1}</span><span><h3>${esc(t.titulo)}</h3><small>${esc(t.sub || '')}</small></span>${st}</a>`;
+  if (tab === 'temas') b.innerHTML = `<div class="tgrid">${ts.map((t, i) => {
+    const ok = !!t.explica, p = prog(t.id), im = t.img && window.imgSrc(t.img);
+    const st = !ok ? 'En preparación' : p.ej ? 'Ejercicios hechos' : p.leido ? 'Leído' : 'Disponible';
+    const n = ok ? [t.test && `${t.test.length} preguntas`, t.pau && `${t.pau.length} examen${t.pau.length > 1 ? 'es' : ''} PAU`, t.pasos && `${t.pasos.length} problemas guiados`].filter(Boolean).join(' · ') : 'Próximamente';
+    return `<a class="pcard ${ok ? '' : 'off'}" ${ok ? `href="#${t.id}"` : ''}><div class="ph">${im ? `<img src="${im}" alt="" loading="lazy" data-k="${t.img}">` : `<span class="big">${i + 1}</span><div class="ico">${window.icono(a.id)}</div>`}<div class="tags"><span>${st}</span>${t.marca ? `<span>${esc(t.marca)}</span>` : ''}</div></div>
+      <h3>${i + 1}. ${esc(t.titulo)}</h3><small>${esc(t.sub || '')}</small><br><small>${n}</small></a>`;
   }).join('')}</div>`;
   if (tab === 'pau') b.innerHTML = pauInfo(a);
   if (tab === 'examenes') b.innerHTML = banco(a);
@@ -139,15 +168,14 @@ app.addEventListener('change', e => { const k = e.target.dataset.bx; if (k) LS.s
 function tema(t, tab) {
   const a = asig(t.asig);
   document.documentElement.style.setProperty('--c', a.color);
-  crumbs([[a.id, a.corto], [t.id, t.titulo]]);
   const tabs = [['explica', 'Explicación'], ['esquema', 'Esquema'], ['ejercicios', 'Ejercicios']];
-  app.innerHTML = `<section class="shead"><div class="wrap">
-    <h1>${esc(t.titulo)}</h1><p>${esc(t.sub || '')}</p>
-    <div class="tabs">${tabs.map(([k, l]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#${t.id}${k === 'explica' ? '' : '-' + k}">${l}</a>`).join('')}</div>
-  </div></section><div class="wrap"><div class="tview" id="tbody"></div></div>`;
+  app.innerHTML = `<div class="wrap">${crumbs([[a.id, a.corto], [t.id, t.titulo]])}
+  <section class="hero sm">${heroImg(t.img) || heroImg('hero-' + a.id)}<div class="in"><h1>${esc(t.titulo)}</h1><p>${esc(t.sub || '')}</p></div></section>
+  <div class="headrow">${t.marca ? `<span class="marca" aria-hidden="true">${esc(t.marca)}</span>` : ''}<div class="tabs">${tabs.map(([k, l]) => `<a class="tab ${k === tab ? 'on' : ''}" href="#${t.id}${k === 'explica' ? '' : '-' + k}">${l}</a>`).join('')}</div></div>
+  <div class="tview" id="tbody"></div></div>`;
   const b = $('#tbody');
-  if (tab === 'explica') { b.innerHTML = `<article class="prose">${t.explica}</article><div class="foot" style="max-width:760px;justify-content:space-between"><span></span><a class="btn pri" href="#${t.id}-esquema" id="leido">Leído · ir al esquema</a></div>`; $('#leido').onclick = () => setProg(t.id, 'leido', true); }
-  if (tab === 'esquema') { b.innerHTML = `<div class="esq">${t.esquema}</div><div class="foot" style="max-width:900px"><a class="btn pri" href="#${t.id}-ejercicios" id="esqok">Repasado · a los ejercicios</a></div>`; $('#esqok').onclick = () => setProg(t.id, 'esq', true); }
+  if (tab === 'explica') { b.innerHTML = `<article class="prose">${t.explica}</article><div class="foot" style="max-width:800px"><a class="btn pri" href="#${t.id}-esquema" id="leido">Leído · ir al esquema</a></div>`; $('#leido').onclick = () => setProg(t.id, 'leido', true); }
+  if (tab === 'esquema') { b.innerHTML = `<div class="esq">${t.esquema}</div><div class="foot" style="max-width:960px"><a class="btn pri" href="#${t.id}-ejercicios" id="esqok">Repasado · a los ejercicios</a></div>`; $('#esqok').onclick = () => setProg(t.id, 'esq', true); }
   if (tab === 'ejercicios') ejercicios(t, b);
   math(app);
 }
