@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PAU 2027 estudio</title>
+<meta name="claude:search" content="App de estudio para la PAU 2027 de la Comunitat Valenciana, 2.º de Bachillerato: Matemáticas II, Física, Dibujo Técnico, Castellano, Inglés, Historia de la Filosofía e Historia de España. Cada tema tiene explicación detallada con ilustraciones, esquema muy resumido y ejercicios tipo PAU: problemas guiados paso a paso tipo test, test teóricos y preguntas de examen corregidas con IA según los criterios oficiales. Incluye el banco de exámenes oficiales desde 2010 con sus criterios de corrección.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&family=Inter:wght@400;500;600&family=Caveat:wght@600&display=swap">
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="brand" href="#inicio"><span class="logo" aria-hidden="true"></span>PAU <b>2027</b></a>
+  <nav class="crumbs" id="crumbs"></nav>
+</div></header>
+<main id="app"><div class="wrap pad">Cargando…</div></main>
+<footer class="pie"><div class="wrap">Exámenes, criterios y temario: fuentes oficiales de la Generalitat Valenciana (universitats.gva.es, DOGV). Tu progreso se guarda en este dispositivo.</div></footer>
+<script src="vendor/katex/katex.min.js"></script>
+<script src="vendor/katex/auto-render.min.js"></script>
+<script src="data/asignaturas.js"></script>
+<script src="data/examenes.js"></script>
+<script>window.TEMAS = [];</script>
+<script src="data/temas/mat-algebra.js"></script>
+<script src="data/temas/hesp-segunda-republica.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
