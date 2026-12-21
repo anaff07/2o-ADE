@@ -38,21 +38,25 @@ def txt(s):
     return re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', s))).strip()
 
 
-def from_cat(cat):
+def from_cat(cat, persona=False):
     s = page('Category:' + cat)
     i = s.find('wdinfobox')
     if i < 0:
         return None
-    m = re.search(r'href="/wiki/(File:[^"]+)"', s[i:i + 9000])
+    caja = s[i:i + 9000]
+    if persona and not re.search(r'[Bb]irth|[Nn]acimiento', s[i:i + 30000]):
+        return None  # la categoría encontrada no es de una persona (p. ej., un lago con su nombre)
+    m = re.search(r'href="/wiki/(File:[^"]+)"', caja)
     return urllib.parse.unquote(m.group(1))[5:] if m else None
 
 
 def buscar_cat(q):
     """Si la categoría no existe con ese nombre, usa el buscador de Commons (solo categorías) y prueba la primera."""
     s = get('https://commons.wikimedia.org/w/index.php?title=Special:Search&ns14=1&fulltext=1&search=' + urllib.parse.quote(q)).decode('utf8', 'ignore')
+    persona = all(w[:1].isupper() for w in q.split())  # «Manuel Godoy» sí; «The Second of May 1808» no
     for m in re.findall(r'mw-search-result-heading"><a href="/wiki/Category:([^"]+)"', s)[:2]:
         try:
-            n = from_cat(urllib.parse.unquote(m))
+            n = from_cat(urllib.parse.unquote(m), persona)
             if n:
                 return n
         except urllib.error.HTTPError:
