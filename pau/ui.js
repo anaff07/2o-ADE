@@ -58,3 +58,13 @@ window.pauFil = o => ({
       crit: 'Hasta 1 punto, valorado globalmente: identificación fundamentada de la problemática en la actualidad, relación significativa con aspectos actuales (científicos, artísticos, históricos, éticos, políticos, filosóficos…) y profundidad del análisis.' }
   ]
 });
+
+/* Castellano: criterios oficiales comunes (curso 2025-2026, vigentes en 2027) */
+window.CAST_ORTO = 'Criterio oficial: la nota global puede bajar hasta 2 puntos. La primera falta de ortografía no penaliza y la misma falta repetida cuenta una vez. A partir de la segunda: −0,10 por cada tilde y −0,20 por cada otra falta. Por errores de coherencia, cohesión, gramática o léxico, −0,2 cada uno, hasta un máximo de 1 punto (incluido en los 2).';
+window.CAST_CRIT = {
+  resumen: 'Criterio oficial (1 p): capacidad de síntesis con un texto coherente y cohesionado, de extensión adecuada y fiel al contenido. Se aconseja no superar el 25 % de la extensión del texto y redactar siempre en tercera persona.',
+  idea: 'Criterio oficial (1 p): identificar correctamente la idea principal, respetando la extensión máxima indicada (dos líneas).',
+  argu: 'Criterio oficial (2 p): texto expositivo-argumentativo en registro formal de 200-300 palabras. Rúbrica oficial, 0,5 p por dimensión: A) coherencia: exhaustividad y precisión en el desarrollo de la idea, sin desviaciones; B) calidad y eficacia argumentativa: claridad, orden, solidez y capacidad de captar al lector; C) adecuación: registro formal, tono y extensión requerida; D) cohesión: conectores y redes léxicas que relacionan las partes.',
+  lengua: 'Criterio oficial: cada nivel (sintaxis, morfología, léxico o modalización) vale 1 punto y se responden 2 de las 3 preguntas (0,5 cada una). Se valora la respuesta correcta y, sobre todo, la justificación con criterios lingüísticos (pruebas de conmutación, concordancia, sustitución, etc.).',
+  lit: 'Criterio oficial: se contestan 2 de las 3 preguntas (1,5 p cada una). Se valora la comprensión de la obra, el conocimiento de temas, personajes y estilo, su lugar en la producción del autor y su relación con movimientos literarios y el contexto. Respuestas breves dentro de la extensión indicada; cuentan también la redacción y el estilo.'
+};

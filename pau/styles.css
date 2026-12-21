@@ -274,3 +274,34 @@ del{color:var(--ko)}ins{color:var(--ok);text-decoration:none;font-weight:600}
 .etapas .el span{display:flex;align-items:center;gap:6px}
 .etapas .el i{width:11px;height:11px;border-radius:3px;flex:none}
 .etapas .el b{font-weight:600}
+
+/* práctica interactiva de Lengua */
+.lf{font-family:Georgia,serif;font-size:17px}
+.lw{font-family:Georgia,serif;font-size:19px;letter-spacing:.02em}
+.toks{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.mtext{margin:12px 0;line-height:2.1;font-family:Georgia,serif;font-size:16.5px;text-align:left}
+.tk{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:6px 10px;min-height:40px;cursor:pointer;font-family:Georgia,serif;font-size:16.5px}
+.mtext .tk{border-color:transparent;padding:2px 4px;min-height:32px;margin:0 -1px}
+.tk:hover:not([disabled]){border-color:var(--ink)}
+.tk.on{background:var(--mk);border-color:var(--gold)}
+.tk.hit{background:color-mix(in srgb,var(--ok) 18%,var(--card));border-color:var(--ok)}
+.tk.miss{background:var(--mk);border-color:var(--gold);border-style:dashed}
+.tk.bad{background:color-mix(in srgb,var(--ko) 15%,var(--card));border-color:var(--ko);text-decoration:line-through}
+.tk[disabled]{cursor:default;color:var(--ink)}
+.toks.ro .tk{cursor:default}
+.cajas{margin:12px 0;padding-bottom:6px}
+.cg{display:grid;gap:5px 3px;width:max-content;min-width:100%}
+.cw{font-family:Georgia,serif;font-size:16px;text-align:center;padding:2px 6px;white-space:nowrap}
+.cb{border:1.5px solid var(--line);border-top:0;border-radius:0 0 10px 10px;text-align:center;font-size:12px;font-weight:600;color:var(--mute);padding:2px 6px;background:var(--card);white-space:nowrap}
+.lets{display:flex;flex-wrap:wrap;align-items:center;font-family:Georgia,serif;font-size:30px;margin:14px 0 6px}
+.lets span{padding:0 1px}
+.gap{width:18px;height:44px;border:0;background:transparent;cursor:pointer;position:relative;padding:0}
+.gap:after{content:"";position:absolute;left:8px;top:8px;bottom:8px;width:2px;border-radius:2px;background:var(--line)}
+.gap:hover:after{background:var(--mute)}
+.gap.on:after{background:var(--ko);top:0;bottom:0;width:3px}
+.segs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.sg{border:1px solid var(--line);border-radius:14px;padding:8px 12px;display:grid;text-align:center;background:var(--card)}
+.sg b{font-family:Georgia,serif;font-size:20px}
+.sg small{color:var(--mute);font-size:12px}
+.sg.ok{border-color:var(--ok)}.sg.ko{border-color:var(--ko)}
+.sg del{font-size:11.5px;color:var(--ko)}

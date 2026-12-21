@@ -187,11 +187,13 @@ function ejercicios(t, b) {
     b.onclick = ev => { const g = ev.target.closest('[data-go]'); if (g) stepper(t, +g.dataset.go); };
     return;
   }
-  const modo = LS.get('modo:' + t.id, 'test');
-  b.innerHTML = `<div><div class="seg" role="tablist"><button id="m-test" class="${modo === 'test' ? 'on' : ''}">Test de teoría · ${t.test.length} preguntas</button><button id="m-pau" class="${modo === 'pau' ? 'on' : ''}">Tipo PAU · corrección con IA</button></div><div id="ejb"></div></div>`;
+  let modo = LS.get('modo:' + t.id, t.lab ? 'lab' : 'test');
+  if (modo === 'lab' && !t.lab) modo = 'test';
+  b.innerHTML = `<div><div class="seg" role="tablist">${t.lab ? `<button id="m-lab" class="${modo === 'lab' ? 'on' : ''}">Práctica interactiva · ${t.lab.length}</button>` : ''}<button id="m-test" class="${modo === 'test' ? 'on' : ''}">Test de teoría · ${t.test.length} preguntas</button><button id="m-pau" class="${modo === 'pau' ? 'on' : ''}">Tipo PAU · corrección con IA</button></div><div id="ejb"></div></div>`;
+  if (t.lab) $('#m-lab').onclick = () => { LS.set('modo:' + t.id, 'lab'); ejercicios(t, b); };
   $('#m-test').onclick = () => { LS.set('modo:' + t.id, 'test'); ejercicios(t, b); };
   $('#m-pau').onclick = () => { LS.set('modo:' + t.id, 'pau'); ejercicios(t, b); };
-  if (modo === 'test') testView(t, $('#ejb')); else pauView(t, $('#ejb'));
+  if (modo === 'lab') labList(t, $('#ejb')); else if (modo === 'test') testView(t, $('#ejb')); else pauView(t, $('#ejb'));
   math(b);
 }
 const ejHead = (e, small) => `<span class="src">${esc(e.fuente)}</span><div class="enun ${small ? 'small' : ''}">${e.enun}</div>`;
@@ -279,6 +281,134 @@ function testView(t, b) {
   draw();
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* --- motor 4: práctica interactiva de Lengua (sintaxis, morfología, marcar en el texto) --- */
+const TIPOLAB = { sint: 'Análisis sintáctico', morf: 'Análisis morfológico', marca: 'Marca en el texto' };
+function labList(t, b) {
+  const p = prog(t.id);
+  b.innerHTML = `<div class="ejlist">${t.lab.map((e, i) => `<div class="card" id="lab${i}"><span class="src">${TIPOLAB[e.tipo]}${e.fuente ? ' · ' + esc(e.fuente) : ''}</span>
+    <div class="enun small">${e.tipo === 'morf' ? `Palabra: <b class="lw">${esc(e.palabra)}</b>${e.ctx ? ` <span style="color:var(--mute)">(${e.ctx})</span>` : ''}` : e.tipo === 'sint' ? `<span class="lf">${esc(e.frase)}</span>` : e.q}</div>
+    <div class="foot"><button class="btn pri" data-lab="${i}">${p['l' + i] != null ? `Repetir · ${p['l' + i]}%` : 'Empezar'}</button></div></div>`).join('')}</div>`;
+  b.onclick = ev => { const g = ev.target.closest('[data-lab]'); if (g) ({ sint: labSint, morf: labMorf, marca: labMarca })[t.lab[+g.dataset.lab].tipo](t, +g.dataset.lab); };
+}
+const labDone = (t, i, pct) => { setProg(t.id, 'l' + i, pct); if (t.lab.every((_, j) => prog(t.id)['l' + j] != null)) setProg(t.id, 'ej', true); };
+const toks = s => s.split(/\s+/).filter(Boolean);
+
+/* análisis en cajas: filas de constituyentes [desde, hasta, etiqueta] por niveles */
+function cajas(w, niveles) {
+  return `<div class="cajas scroll"><div class="cg" style="grid-template-columns:repeat(${w.length},auto)">${w.map((x, i) => `<span class="cw" style="grid-column:${i + 1};grid-row:1">${esc(x)}</span>`).join('')}
+  ${niveles.map((fila, r) => fila.map(([a, z, l]) => `<span class="cb" style="grid-column:${a + 1}/${z + 2};grid-row:${r + 2}">${l}</span>`).join('')).join('')}</div></div>`;
+}
+function labSint(t, idx) {
+  const e = t.lab[idx], card = $('#lab' + idx), w = toks(e.frase);
+  const S = { i: 0, sel: null, pick: new Set(), checked: false, res: [] };
+  const draw = () => {
+    const bar = `<div class="steps">${e.pasos.map((_, j) => `<i class="${j < S.res.length ? (S.res[j] ? 'ok' : 'ko') : j === S.i ? 'now' : ''}"></i>`).join('')}</div>`;
+    let body;
+    if (S.i >= e.pasos.length) {
+      const n = S.res.filter(Boolean).length, pct = Math.round(100 * n / S.res.length);
+      body = `<div class="fb ${pct >= 70 ? 'ok' : 'ko'}" style="margin-top:12px"><span class="score">${n}/${S.res.length}</span> pasos correctos.</div>
+      <div class="sol"><h3>Análisis completo</h3>${cajas(w, e.arbol)}${e.clase ? `<p><b>Clasificación:</b> ${e.clase}</p>` : ''}${e.nota ? `<div class="box clave">${e.nota}</div>` : ''}</div>
+      <div class="foot"><button class="btn" id="rep">Repetir</button></div>`;
+      labDone(t, idx, pct);
+    } else {
+      const p = e.pasos[S.i], [a0, z0] = p.r || p.span || [-1, -2];
+      const hl = i => p.span && i >= p.span[0] && i <= p.span[1];
+      if (p.r) { // marcar palabras
+        const ok = i => i >= a0 && i <= z0;
+        body = `<p class="q">Paso ${S.i + 1}. Toca las palabras que forman <b>${p.q}</b>.</p>
+        <div class="toks">${w.map((x, i) => `<button class="tk ${S.checked ? (ok(i) ? (S.pick.has(i) ? 'hit' : 'miss') : S.pick.has(i) ? 'bad' : '') : S.pick.has(i) ? 'on' : ''}" data-t="${i}" ${S.checked ? 'disabled' : ''}>${esc(x)}</button>`).join('')}</div>
+        ${S.checked ? `<div class="fb ${S.res[S.i] ? 'ok' : 'ko'}"><b>${S.res[S.i] ? 'Correcto.' : 'No del todo.'}</b> ${p.q[0].toUpperCase() + p.q.slice(1)}: <i>${esc(w.slice(a0, z0 + 1).join(' '))}</i>. ${p.e || ''}</div>` : ''}
+        <div class="foot">${S.checked ? '<button class="btn pri" id="nx">Siguiente</button>' : `<button class="btn" id="clr">Borrar</button><button class="btn pri" id="chk" ${S.pick.size ? '' : 'disabled'}>Comprobar</button>`}</div>`;
+      } else { // elegir la función o la clase
+        const ans = S.sel != null;
+        body = `${p.span ? `<div class="toks ro">${w.map((x, i) => `<span class="tk ${hl(i) ? 'on' : ''}">${esc(x)}</span>`).join('')}</div>` : ''}
+        <p class="q">Paso ${S.i + 1}. ${p.q}</p>
+        <div class="opts">${p.o.map((o, j) => `<button class="opt ${ans ? (j === p.a ? 'ok' : j === S.sel ? 'ko' : '') : ''}" data-o="${j}" ${ans ? 'disabled' : ''}><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div>
+        ${ans ? `<div class="fb ${S.sel === p.a ? 'ok' : 'ko'}"><b>${S.sel === p.a ? 'Correcto.' : 'No.'}</b> ${p.e || ''}</div><div class="foot"><button class="btn pri" id="nx">Siguiente</button></div>` : ''}`;
+      }
+    }
+    card.innerHTML = `<span class="src">${TIPOLAB.sint}${e.fuente ? ' · ' + esc(e.fuente) : ''}</span><div class="enun small"><span class="lf">${esc(e.frase)}</span></div>` + bar + body;
+  };
+  card.onclick = ev => {
+    const tk = ev.target.closest('[data-t]'), o = ev.target.closest('[data-o]'), id = ev.target.id, p = e.pasos[S.i];
+    if (tk) { const i = +tk.dataset.t; S.pick.has(i) ? S.pick.delete(i) : S.pick.add(i); draw(); return; }
+    if (o && S.sel == null) { S.sel = +o.dataset.o; S.res.push(S.sel === p.a); draw(); return; }
+    if (id === 'clr') { S.pick.clear(); draw(); return; }
+    if (id === 'chk') { const [a, z] = p.r; S.res.push(S.pick.size === z - a + 1 && [...S.pick].every(i => i >= a && i <= z)); S.checked = true; draw(); return; }
+    if (id === 'nx') { S.i++; S.sel = null; S.pick.clear(); S.checked = false; draw(); return; }
+    if (id === 'rep') labSint(t, idx);
+  };
+  draw(); card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+const MORF = ['lexema (raíz)', 'prefijo', 'sufijo derivativo', 'interfijo', 'morfema flexivo de género', 'morfema flexivo de número', 'vocal temática', 'morfema flexivo verbal (TMA)', 'morfema flexivo verbal (persona y número)'];
+const FORM = ['simple', 'derivada', 'compuesta', 'parasintética', 'acrónimo / sigla', 'acortamiento'];
+function labMorf(t, idx) {
+  const e = t.lab[idx], card = $('#lab' + idx), word = e.seg.map(s => s[0]).join('');
+  const ok = []; let n = 0; e.seg.slice(0, -1).forEach(s => { n += s[0].length; ok.push(n); });
+  const S = { f: 0, cuts: new Set(), lab: {}, cat: null, form: null, sc: [] };
+  const draw = () => {
+    let body = '';
+    const pieces = cs => { const c = [0, ...[...cs].sort((a, b) => a - b), word.length]; return c.slice(0, -1).map((x, i) => word.slice(x, c[i + 1])); };
+    if (S.f === 0) body = `<p class="q">1. Segmenta la palabra: toca entre las letras para separar sus morfemas.</p>
+      <div class="lets">${[...word].map((c, i) => `${i ? `<button class="gap ${S.cuts.has(i) ? 'on' : ''}" data-g="${i}" aria-label="cortar antes de ${esc(c)}"></button>` : ''}<span>${esc(c)}</span>`).join('')}</div>
+      <p style="color:var(--mute);font-size:14px">${pieces(S.cuts).join(' – ')}</p>
+      <div class="foot"><button class="btn pri" id="chk">Comprobar la segmentación</button></div>`;
+    if (S.f === 1) {
+      const good = ok.length === S.cuts.size && ok.every(x => S.cuts.has(x));
+      body = `<div class="fb ${good ? 'ok' : 'ko'}"><b>${good ? 'Segmentación correcta.' : 'La segmentación correcta es:'}</b> ${e.seg.map(s => `<b>${esc(s[0])}</b>`).join(' – ')}</div>
+      <p class="q">2. ¿Qué es cada morfema?</p><div class="fields">${e.seg.map((s, i) => `<div class="field"><label for="mg${i}"><b class="lw">${esc(s[0])}</b></label><select id="mg${i}"><option value="">Elige…</option>${MORF.map((m, k) => `<option value="${k}">${m}</option>`).join('')}</select></div>`).join('')}</div>
+      <div class="foot"><button class="btn pri" id="chk2">Comprobar</button></div>`;
+    }
+    if (S.f === 2) body = `<div class="segs">${e.seg.map((s, i) => `<div class="sg ${S.lab[i] === s[1] ? 'ok' : 'ko'}"><b>${esc(s[0])}</b><small>${MORF[s[1]]}</small>${S.lab[i] === s[1] ? '' : `<del>${S.lab[i] == null ? 'sin responder' : MORF[S.lab[i]]}</del>`}</div>`).join('')}</div>
+      <p class="q">3. Categoría gramatical y procedimiento de formación</p>
+      <div class="fields"><div class="field"><label for="mcat">Categoría</label><select id="mcat"><option value="">Elige…</option>${['sustantivo', 'adjetivo', 'verbo', 'adverbio', 'pronombre', 'determinante', 'preposición', 'conjunción'].map(c => `<option>${c}</option>`).join('')}</select></div>
+      <div class="field"><label for="mform">Formación</label><select id="mform"><option value="">Elige…</option>${FORM.map((c, k) => `<option value="${k}">${c}</option>`).join('')}</select></div></div>
+      <div class="foot"><button class="btn pri" id="chk3">Comprobar y ver la solución</button></div>`;
+    if (S.f === 3) {
+      const pct = Math.round(100 * S.sc.filter(Boolean).length / S.sc.length);
+      labDone(t, idx, pct);
+      body = `<div class="fb ${pct >= 70 ? 'ok' : 'ko'}"><span class="score">${pct}%</span> · categoría ${S.cat === e.cat ? '✓' : `✗ (es <b>${e.cat}</b>)`} · formación ${S.form === e.form ? '✓' : `✗ (es <b>${FORM[e.form]}</b>)`}</div>
+      <div class="sol"><h3>Solución modelo</h3><div class="segs">${e.seg.map(s => `<div class="sg"><b>${esc(s[0])}</b><small>${MORF[s[1]]}</small></div>`).join('')}</div><p>${e.exp}</p></div>
+      <div class="foot"><button class="btn" id="rep">Repetir</button></div>`;
+    }
+    card.innerHTML = `<span class="src">${TIPOLAB.morf}${e.fuente ? ' · ' + esc(e.fuente) : ''}</span><div class="enun small">Palabra: <b class="lw">${esc(e.palabra)}</b>${e.ctx ? ` <span style="color:var(--mute)">(${e.ctx})</span>` : ''}</div>` + body;
+  };
+  card.onclick = ev => {
+    const g = ev.target.closest('[data-g]'), id = ev.target.id;
+    if (g) { const i = +g.dataset.g; S.cuts.has(i) ? S.cuts.delete(i) : S.cuts.add(i); draw(); return; }
+    if (id === 'chk') { S.sc.push(ok.length === S.cuts.size && ok.every(x => S.cuts.has(x))); S.f = 1; draw(); return; }
+    if (id === 'chk2') { e.seg.forEach((s, i) => { const v = $('#mg' + i).value; S.lab[i] = v === '' ? null : +v; S.sc.push(S.lab[i] === s[1]); }); S.f = 2; draw(); return; }
+    if (id === 'chk3') { S.cat = $('#mcat').value; const f = $('#mform').value; S.form = f === '' ? null : +f; S.sc.push(S.cat === e.cat, S.form === e.form); S.f = 3; draw(); return; }
+    if (id === 'rep') labMorf(t, idx);
+  };
+  draw(); card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
+
+/* marcar en el texto: las palabras objetivo van entre llaves {palabra|explicación} */
+function labMarca(t, idx) {
+  const e = t.lab[idx], card = $('#lab' + idx);
+  const T = []; e.texto.replace(/\{([^}|]+)(?:\|([^}]*))?\}([.,;:!?»)]*)|(\S+)/g, (m, a, x, p, w) => { T.push(a ? { w: a.trim() + (p || ''), b: a.trim().replace(/[.,;:]+$/, ''), ok: true, x } : { w }); });
+  const S = { pick: new Set(), done: false };
+  const draw = () => {
+    const hit = T.filter((x, i) => x.ok && S.pick.has(i)).length, tot = T.filter(x => x.ok).length, bad = [...S.pick].filter(i => !T[i].ok).length;
+    const pct = Math.max(0, Math.round(100 * (hit - bad) / tot));
+    if (S.done) labDone(t, idx, pct);
+    card.innerHTML = `<span class="src">${TIPOLAB.marca}${e.fuente ? ' · ' + esc(e.fuente) : ''}</span><p class="q">${e.q}</p>
+      <div class="mtext">${T.map((x, i) => `<button class="tk ${S.done ? (x.ok ? (S.pick.has(i) ? 'hit' : 'miss') : S.pick.has(i) ? 'bad' : '') : S.pick.has(i) ? 'on' : ''}" data-t="${i}" ${S.done ? 'disabled' : ''}>${esc(x.w)}</button>`).join(' ')}</div>
+      ${S.done ? `<div class="fb ${pct >= 70 ? 'ok' : 'ko'}"><span class="score">${hit}/${tot}</span> encontrados${bad ? ` · ${bad} marcados de más` : ''}. <span style="color:var(--mute)">Verde: bien · ámbar: te faltó · rojo: no era.</span></div>
+        <div class="sol"><h3>Explicación</h3><ul>${T.filter(x => x.ok).map(x => `<li><b>${esc(x.b)}</b>${x.x ? ': ' + x.x : ''}</li>`).join('')}</ul>${e.nota ? `<div class="box clave">${e.nota}</div>` : ''}</div>
+        <div class="foot"><button class="btn" id="rep">Repetir</button></div>` : `<div class="foot"><span style="margin-right:auto;color:var(--mute)">${S.pick.size} marcadas</span><button class="btn pri" id="chk">Comprobar</button></div>`}`;
+  };
+  card.onclick = ev => {
+    const tk = ev.target.closest('[data-t]');
+    if (tk && !S.done) { const i = +tk.dataset.t; S.pick.has(i) ? S.pick.delete(i) : S.pick.add(i); draw(); return; }
+    if (ev.target.id === 'chk') { S.done = true; draw(); return; }
+    if (ev.target.id === 'rep') labMarca(t, idx);
+  };
+  draw(); card.scrollIntoView({ block: 'start', behavior: 'smooth' });
+}
 
 /* --- motor 3: pregunta tipo PAU con corrección por IA --- */
 let SAMPLE;
