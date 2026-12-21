@@ -5,6 +5,18 @@ const app = $('#app');
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ASIG = window.PAU_ASIG, EXA = window.PAU_EXAMENES, DOCS = window.PAU_DOCS, FECHAS = window.PAU_FECHAS;
 const TEMAS = window.TEMAS;
+/* Baraja las opciones de todas las preguntas de elección ({o:[…], a:n}) al cargar,
+   para que la respuesta correcta no esté siempre en la misma letra. */
+(function barajarOpciones(x, vistos) {
+  if (!x || typeof x !== 'object' || vistos.has(x)) return;
+  vistos.add(x);
+  if (Array.isArray(x.o) && Number.isInteger(x.a) && x.o.length > 1 && !x.o.some(s => /anteriores|todas las|ninguna de/i.test(String(s)))) {
+    const ok = x.o[x.a], arr = x.o.slice();
+    for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [arr[i], arr[j]] = [arr[j], arr[i]]; }
+    x.o = arr; x.a = arr.indexOf(ok);
+  }
+  for (const k in x) if (typeof x[k] === 'object') barajarOpciones(x[k], vistos);
+})(TEMAS, new Set());
 const asig = id => ASIG.find(a => a.id === id);
 const temasDe = id => (asig(id).plan || []).map(p => TEMAS.find(t => t.id === p.id) || p);
 const LS = {
