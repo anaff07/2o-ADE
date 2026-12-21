@@ -47,10 +47,10 @@ function route() {
   const h = decodeURIComponent(location.hash.slice(1)) || 'inicio';
   window.scrollTo(0, 0);
   let r;
-  if (h === 'inicio') r = home();
+  if (h === 'inicio') { r = home(); sigue(); }
   else {
     const a = asig(h.split('-')[0]);
-    if (!a) r = home();
+    if (!a) { r = home(); sigue(); }
     else if (h === a.id) r = subject(a, 'temas');
     else if (h === a.id + '-pau') r = subject(a, 'pau');
     else if (h === a.id + '-examenes') r = subject(a, 'examenes');
@@ -82,6 +82,7 @@ function home() {
     <h1>Prepara la PAU 2027 <span class="gold">tema a tema</span></h1>
     <p>Explicaciones con imágenes, esquemas exprés y ejercicios de exámenes reales de la Comunitat Valenciana, corregidos con los criterios oficiales.</p>
     <button class="pillbtn" id="go">Empezar a estudiar</button></div></section>
+  <section class="sec" id="sigue"></section>
 
   <section class="sec two">
     <div><h2>Tu PAU, en un solo sitio</h2>
@@ -127,6 +128,20 @@ function home() {
 }
 
 /* ---------- asignatura ---------- */
+const VISTA = { explica: 'Explicación', esquema: 'Esquema', ejercicios: 'Ejercicios' };
+function sigue() {
+  const el = $('#sigue'); if (!el) return;
+  const u = LS.get('ultimo', null), ut = u && TEMAS.find(t => u.h === t.id || u.h.startsWith(t.id + '-'));
+  const pend = pendientes(), sin = pend.filter(p => !p.corregida), hechas = pend.length - sin.length;
+  const fecha = ts => ts ? new Date(ts).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }) : '';
+  el.innerHTML = `<div class="card"><h2 style="margin-top:0">Sigue donde lo dejaste</h2>
+    ${ut ? `<p><a class="btn pri" href="#${esc(u.h)}">${esc(asig(ut.asig).corto)} · ${esc(ut.titulo)} · ${VISTA[u.h.slice(ut.id.length + 1)] || 'Explicación'}</a> <small style="color:var(--mute)">${fecha(u.ts)}</small></p>` : '<p style="color:var(--mute)">Aún no has abierto ningún tema en este dispositivo.</p>'}
+    ${sin.length ? `<h3 style="margin-bottom:6px">Respuestas escritas sin corregir (${sin.length})</h3><ul class="pend" style="margin-top:0">${sin.map(p => `<li><a href="#${p.t.id}-ejercicios" data-pt="${p.t.id}" data-pk="${p.k}">${esc(asig(p.t.asig).corto)} · ${esc(p.t.titulo)} · ${esc(p.t.pau[p.k].corto)}</a> <small style="color:var(--mute)">${fecha(p.ts)}</small></li>`).join('')}</ul>` : ''}
+    ${hechas ? `<p style="color:var(--mute)">${hechas} respuesta${hechas > 1 ? 's' : ''} ya corregida${hechas > 1 ? 's' : ''}.</p>` : ''}
+    <div class="foot" style="justify-content:flex-start"><button class="btn" id="sync">Pasar el progreso entre iPad y móvil</button></div><div id="syncout"></div></div>`;
+  el.querySelectorAll('[data-pt]').forEach(x => x.onclick = () => { LS.set('modo:' + x.dataset.pt, 'pau'); LS.set('pauk:' + x.dataset.pt, +x.dataset.pk); });
+  $('#sync').onclick = () => { const o = $('#syncout'); if (o.innerHTML) { o.innerHTML = ''; return; } panelPasar(o, null, () => route()); };
+}
 function subject(a, tab) {
   document.documentElement.style.setProperty('--c', a.color);
   const tabs = [['temas', 'Temas', a.id], ['pau', 'El examen PAU 2027', a.id + '-pau'], ['examenes', 'Exámenes oficiales', a.id + '-examenes']];
@@ -179,6 +194,7 @@ app.addEventListener('change', e => { const k = e.target.dataset.bx; if (k) LS.s
 /* ---------- tema ---------- */
 function tema(t, tab) {
   const a = asig(t.asig);
+  LS.set('ultimo', { h: t.id + (tab === 'explica' ? '' : '-' + tab), ts: Date.now() });
   document.documentElement.style.setProperty('--c', a.color);
   const tabs = [['explica', 'Explicación'], ['esquema', 'Esquema'], ['ejercicios', 'Ejercicios']];
   app.innerHTML = `<div class="wrap">${crumbs([[a.id, a.corto], [t.id, t.titulo]])}
@@ -441,18 +457,57 @@ function pauView(t, b, k = 0) {
     <div class="foot"><button class="btn" id="pasar" style="margin-right:auto">Pasar a otro dispositivo</button><button class="btn" id="vercrit">Ver criterios oficiales</button><button class="btn pri" id="corr">Corregir con IA</button></div>
     <div id="crit"></div><div id="aiout"></div></div>`;
   b.querySelectorAll('[data-px]').forEach(x => x.onclick = () => pauView(t, b, +x.dataset.px));
-  b.oninput = ev => { const q = ev.target.dataset.q; if (!q) return; const s = LS.get(key, {}); s[q] = ev.target.value; LS.set(key, s); const qq = ex.preguntas.find(p => p.id === q); $('#wc-' + q).textContent = `${words(ev.target.value)} palabras${qq.pal ? ` · orientativo ${qq.pal}` : ''}`; };
+  b.oninput = ev => { const q = ev.target.dataset.q; if (!q) return; const s = LS.get(key, {}); s[q] = ev.target.value; LS.set(key, s); LS.set('ts:' + key, Date.now()); const qq = ex.preguntas.find(p => p.id === q); document.getElementById('wc-' + q).textContent = `${words(ev.target.value)} palabras${qq.pal ? ` · orientativo ${qq.pal}` : ''}`; };
   $('#vercrit').onclick = () => { delete $('#crit').dataset.pasar; $('#crit').innerHTML = `<div class="ai"><h4>Criterios de corrección oficiales</h4>${ex.preguntas.map(q => `<p><b>${q.enun}</b><br>${esc(q.crit)}</p>`).join('')}<p><b>Ortografía y expresión:</b> ${esc(ex.orto)}</p></div>`; };
   $('#corr').onclick = () => corregir(t, ex, key);
-  $('#pasar').onclick = () => { const c = $('#crit'); if (c.dataset.pasar) { c.innerHTML = ''; delete c.dataset.pasar; return; } c.dataset.pasar = 1; panelPasar(c, { v: 1, t: t.id, k, f: ex.fuente, r: LS.get(key, {}) }, () => pauView(t, b, k)); };
+  $('#pasar').onclick = () => { const c = $('#crit'); if (c.dataset.pasar) { c.innerHTML = ''; delete c.dataset.pasar; return; } c.dataset.pasar = 1; panelPasar(c, { v: 1, t: t.id, k, f: ex.fuente, r: LS.get(key, {}), ts: LS.get('ts:' + key, Date.now()) }, () => pauView(t, b, k)); };
+}
+/* combina el progreso de otro dispositivo sin perder lo de este: gana la respuesta escrita más tarde */
+function combinar(todo) {
+  const P = 'pau27:', raw = k => { try { return localStorage.getItem(P + k); } catch (e) { return null; } };
+  const J = v => { try { return JSON.parse(v); } catch (e) { return null; } };
+  const put = (k, v) => { try { localStorage.setItem(P + k, v); } catch (e) {} };
+  const inc = {}; for (const [k, v] of Object.entries(todo)) if (k.startsWith(P) && typeof v === 'string' && J(v) !== null) inc[k.slice(P.length)] = v;
+  let n = 0;
+  for (const [k, v] of Object.entries(inc)) {
+    const mio = raw(k);
+    if (mio === v) continue;
+    if (k.startsWith('pau:')) {
+      const ti = +J(inc['ts:' + k] || '0') || 0, tm = +J(raw('ts:' + k) || '0') || 0;
+      if (mio && Object.values(J(mio) || {}).some(x => String(x).trim()) && tm > ti) continue;
+      put(k, v); if (inc['ts:' + k]) put('ts:' + k, inc['ts:' + k]); if (inc['corr:' + k]) put('corr:' + k, inc['corr:' + k]); n++;
+    } else if (k.startsWith('ts:') || k.startsWith('corr:')) continue;
+    else if (k.startsWith('p:')) {
+      const a = J(mio) || {}, b = J(v) || {}; let cambia = false;
+      for (const [f, x] of Object.entries(b)) { const y = a[f]; const z = typeof x === 'number' && typeof y === 'number' ? Math.max(x, y) : (y || x); if (z !== y) { a[f] = z; cambia = true; } }
+      if (cambia) { put(k, JSON.stringify(a)); n++; }
+    } else if (k.startsWith('nota:')) { if ((+J(v) || 0) > (+J(mio || '0') || 0)) { put(k, v); n++; } }
+    else if (k.startsWith('bx:')) { if (J(v) === true && J(mio) !== true) { put(k, v); n++; } }
+    else if (k === 'ultimo') { if ((J(v)?.ts || 0) > (J(mio || 'null')?.ts || 0)) put(k, v); }
+    else if (mio == null) put(k, v);
+  }
+  return n;
+}
+/* respuestas abiertas escritas y aún sin corregir (o cambiadas después de corregir) */
+function pendientes() {
+  const out = [];
+  let keys = []; try { keys = Object.keys(localStorage); } catch (e) {}
+  for (const full of keys) {
+    const m = /^pau27:pau:(.+):(\d+)$/.exec(full); if (!m) continue;
+    const t = TEMAS.find(x => x.id === m[1]), k = +m[2]; if (!t || !t.pau || !t.pau[k]) continue;
+    const key = `pau:${t.id}:${k}`, r = LS.get(key, {});
+    if (!Object.values(r).some(x => String(x).trim())) continue;
+    out.push({ t, k, key, ts: LS.get('ts:' + key, 0), corregida: LS.get('corr:' + key, null) === JSON.stringify(r) });
+  }
+  return out.sort((a, b) => b.ts - a.ts);
 }
 /* --- pasar respuestas entre dispositivos (sin servidor: código para copiar y pegar) --- */
 const COD = 'PAU27·';
 function panelPasar(el, dato, alCargar) {
   const todo = !dato;
-  el.innerHTML = `<div class="ai"><h4>${todo ? 'Copia de seguridad de todo tu progreso' : 'Pasar estas respuestas a otro dispositivo'}</h4>
+  el.innerHTML = `<div class="ai"><h4>${todo ? 'Pasar todo tu progreso (todas las asignaturas)' : 'Pasar estas respuestas a otro dispositivo'}</h4>
     <p style="color:var(--mute)">Lo que escribes se guarda solo en este dispositivo. Para seguir en otro (por ejemplo, escribir en el iPad y corregir con IA en el móvil):</p>
-    <ol style="color:var(--mute);margin-top:0"><li>Aquí, pulsa <b>Copiar código</b>.</li><li>Pásalo al otro dispositivo: pegándolo directamente si los dos usan el mismo ID de Apple, o enviándotelo por WhatsApp, AirDrop, Notas o correo.</li><li>Allí, abre esta misma pregunta (o cualquier pregunta tipo PAU), pulsa <b>Pasar a otro dispositivo</b>, pega el código abajo y pulsa <b>Cargar</b>.</li></ol>
+    <ol style="color:var(--mute);margin-top:0"><li>Aquí, pulsa <b>Copiar código</b>.</li><li>Pásalo al otro dispositivo: pegándolo directamente si los dos usan el mismo ID de Apple, o enviándotelo por WhatsApp, AirDrop, Notas o correo.</li><li>${todo ? 'Allí, en <b>Inicio</b>, pulsa <b>Pasar el progreso entre iPad y móvil</b>, pega el código abajo y pulsa <b>Cargar</b>. Se suma a lo que ya hubiera allí: no se borra nada.' : 'Allí, abre esta misma pregunta (o cualquier pregunta tipo PAU), pulsa <b>Pasar a otro dispositivo</b>, pega el código abajo y pulsa <b>Cargar</b>. Para pasar varias respuestas a la vez, usa mejor <b>Pasar el progreso entre iPad y móvil</b> en Inicio.'}</li></ol>
     <div class="foot" style="justify-content:flex-start;margin-top:6px"><button class="btn pri" id="pz-copiar">Copiar código</button><span id="pz-ok" style="align-self:center;color:var(--mute)"></span></div>
     <textarea id="pz-out" readonly style="display:none;min-height:90px;font-size:13px"></textarea>
     <label for="pz-in" style="display:block;font-weight:600;margin:16px 0 6px">Pega aquí un código traído de otro dispositivo</label>
@@ -472,13 +527,14 @@ function panelPasar(el, dato, alCargar) {
     const mal = m => { msg.className = 'fb ko'; msg.style.margin = 0; msg.textContent = m; };
     if (!d || i < 0) return mal('Ese texto no es un código válido. Cópialo entero, desde «PAU27·» hasta la última llave.');
     if (d.todo && typeof d.todo === 'object') {
-      let n = 0; for (const [k, v] of Object.entries(d.todo)) if (k.startsWith('pau27:') && typeof v === 'string') { try { localStorage.setItem(k, v); n++; } catch (e) {} }
-      msg.className = 'fb ok'; msg.style.margin = 0; msg.textContent = `Progreso cargado (${n} datos).`; return;
+      const n = combinar(d.todo);
+      msg.className = 'fb ok'; msg.style.margin = 0; msg.textContent = n ? `Progreso combinado: ${n} respuestas o avances nuevos. Lo que ya tenías aquí se conserva.` : 'Ya tenías todo eso en este dispositivo.';
+      if (alCargar) setTimeout(alCargar, 1400); return;
     }
     const tt = TEMAS.find(x => x.id === d.t);
     if (!tt || !tt.pau || !tt.pau[d.k] || !d.r || typeof d.r !== 'object') return mal('El código no corresponde a ninguna pregunta de la app.');
     const r = {}; for (const p of tt.pau[d.k].preguntas) if (typeof d.r[p.id] === 'string') r[p.id] = d.r[p.id];
-    LS.set(`pau:${tt.id}:${d.k}`, r); LS.set('modo:' + tt.id, 'pau'); LS.set('pauk:' + tt.id, +d.k);
+    LS.set(`pau:${tt.id}:${d.k}`, r); LS.set(`ts:pau:${tt.id}:${d.k}`, +d.ts || Date.now()); LS.set('modo:' + tt.id, 'pau'); LS.set('pauk:' + tt.id, +d.k);
     if (dato && tt.id === dato.t && +d.k === dato.k) return alCargar();
     msg.className = 'fb ok'; msg.style.margin = 0;
     msg.innerHTML = `Respuestas cargadas en <a href="#${tt.id}-ejercicios">${esc(tt.titulo)} · ${esc(tt.pau[d.k].corto)}</a>.`;
@@ -509,7 +565,7 @@ Reglas: nota de cada apartado en múltiplos de 0,25 sin pasar del máximo; una p
   try {
     const r = await sample.json(prompt, { modelTier: 'default' });
     out.innerHTML = informe(r, ex);
-    const ap = LS.get('nota:' + key, 0); LS.set('nota:' + key, Math.max(ap, +r.total || 0)); setProg(t.id, 'ej', true);
+    LS.set('corr:' + key, JSON.stringify(resp)); const ap = LS.get('nota:' + key, 0); LS.set('nota:' + key, Math.max(ap, +r.total || 0)); setProg(t.id, 'ej', true);
   } catch (err) {
     out.innerHTML = `<div class="fb ko">${err?.code === 'rate_limited' ? 'Has llegado al límite de correcciones por ahora; prueba dentro de un rato.' : err?.code === 'not_granted' ? 'Para corregir con IA tienes que dar permiso cuando Claude lo pida.' : 'No se ha podido corregir. Inténtalo de nuevo.'}</div>`;
   }
