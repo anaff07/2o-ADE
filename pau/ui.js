@@ -36,3 +36,25 @@ window.ICONOS = {
 };
 window.icono = (id, cls = '') => `<svg viewBox="0 0 26 26" class="${cls}" aria-hidden="true">${window.ICONOS[id] || ''}</svg>`;
 })();
+
+/* Historia de la Filosofía: examen PAU 2025-2027 (comentario 4 p, concepto 2 p, redacción 4 p) con los criterios oficiales generales. */
+window.pauFil = o => ({
+  corto: o.corto, fuente: o.fuente,
+  intro: o.intro || 'Formato oficial desde 2025: comentario de texto (4 p), un concepto (2 p) y una redacción con pregunta de actualidad (4 p).',
+  doc: `${o.texto}<cite>${o.cita}</cite>`,
+  orto: 'Los dos primeros errores ortográficos no se penalizan; si se repite la misma falta cuenta una vez; desde la tercera, −0,10 por falta. Por redacción, presentación, coherencia, cohesión, léxico y gramática se puede bajar hasta 0,5. Máximo total: 1 punto.',
+  preguntas: [
+    { id: '1.1', pts: 1, alto: 80, pal: '1 o 2 frases', enun: '1.1. Especifique el tema y/o problemática del texto',
+      crit: `Hasta 1 punto: identificación del tema o asunto general del texto y, si es el caso, de la problemática o pregunta que plantea. Orientación: ${o.tema}` },
+    { id: '1.2', pts: 1.5, alto: 150, pal: '100 palabras aprox.', enun: '1.2. Indique la tesis defendida y explique las ideas en las que se apoya en el texto y la relación que guardan entre ellas',
+      crit: `Hasta 1,5 puntos: a) identificación explícita de la tesis o idea principal en relación con el tema o problema (hasta 0,5); b) identificación explícita y explicación clara de las ideas del texto y de su relación, evitando la mera repetición del texto (hasta 1). Orientación: ${o.tesis}` },
+    { id: '1.3', pts: 1.5, alto: 220, pal: '200 palabras aprox.', enun: '1.3. Sitúe el tema o problemática del texto en su contexto histórico-filosófico y relaciónelo con otros autores/as y/o corrientes que se enfrenten al mismo problema',
+      crit: `Hasta 1,5 puntos: a) contextualización histórico-filosófica, con las circunstancias sociales, políticas y/o culturales relevantes (hasta 0,5); b) relación con al menos otro autor/a o corriente del mismo periodo o de otro que aborde un problema semejante, mencionando sus ideas y analizando críticamente semejanzas y diferencias (hasta 1). Orientación: ${o.contexto}` },
+    { id: '2', pts: 2, alto: 130, pal: '100 palabras aprox.', enun: `2. Defina UNO de estos conceptos teniendo en cuenta su época y/o autor/a de referencia: ${o.conceptos.map(c => c[0]).join(' · ')}`,
+      crit: `Hasta 2 puntos: a) definición clara y concisa del concepto (hasta 1); b) ampliación con los conocimientos pertinentes de la época y/o autor/a de referencia (hasta 1). Orientación: ${o.conceptos.map(c => `${c[0]}: ${c[1]}`).join(' ')}` },
+    { id: '3', pts: 3, alto: 380, pal: '600 palabras aprox.', enun: `3. Redacción: ${o.redaccion}`,
+      crit: `Hasta 3 puntos: 1) estructura de introducción, desarrollo y conclusión, coherencia argumentativa y uso adecuado de la terminología (hasta 1); 2) desarrollo adecuado y completo del tema según el epígrafe de los saberes básicos (hasta 2). Orientación: ${o.redGuia}` },
+    { id: '3.1', pts: 1, alto: 160, pal: '200 palabras aprox.', enun: `3.1. ${o.actual}`,
+      crit: 'Hasta 1 punto, valorado globalmente: identificación fundamentada de la problemática en la actualidad, relación significativa con aspectos actuales (científicos, artísticos, históricos, éticos, políticos, filosóficos…) y profundidad del análisis.' }
+  ]
+});

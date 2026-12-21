@@ -107,5 +107,35 @@ window.PAU_IMG = {
 "aut": "F.C.Henningsen",
 "lic": "Public domain",
 "url": "https://commons.wikimedia.org/wiki/File:Zumalac%C3%A1rregui-Hen.jpg"
+},
+"prim": {
+"f": "Prim_madrazo.jpeg",
+"aut": "Luis de Madrazo",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Prim_madrazo.jpeg"
+},
+"amadeo": {
+"f": "Retrato-de-Amadeo-I-M-Hebert-Fot-Madrid_(1).jpg",
+"aut": "Pedro Martínez de Hebert",
+"lic": "CC BY 4.0",
+"url": "https://commons.wikimedia.org/wiki/File:Retrato-de-Amadeo-I-M-Hebert-Fot-Madrid_%281%29.jpg"
+},
+"castelar": {
+"f": "Emilio_Castelar_Ripoll_1901_Joaquín_Sorolla_y_Bastida.jpg",
+"aut": "Joaquín Sorolla",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Emilio_Castelar_Ripoll_1901_Joaqu%C3%ADn_Sorolla_y_Bastida.jpg"
+},
+"figueras": {
+"f": "Estanislao_Figueras.png",
+"aut": "Arturo Carretero",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Estanislao_Figueras.png"
+},
+"salmeron": {
+"f": "F._de_Madrazo_-_1879,_Nicolás_Salmerón_(Congreso_de_los_Diputados,_Madrid,_131_x_96_cm).jpg",
+"aut": "Federico de Madrazo y Kuntz",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:F._de_Madrazo_-_1879%2C_Nicol%C3%A1s_Salmer%C3%B3n_%28Congreso_de_los_Diputados%2C_Madrid%2C_131_x_96_cm%29.jpg"
 }
 };

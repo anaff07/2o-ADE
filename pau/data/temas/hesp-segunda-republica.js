@@ -48,11 +48,23 @@ const figFuerzas = R`<figure><svg viewBox="0 0 680 190" role="img" aria-label="F
 
 const T = {
   asig: 'hesp', id: 'hesp-segunda-republica', titulo: 'La Segunda República', sub: '1931-1936 · Constitución, reformas, bienios y Frente Popular',
+  img: 'proclamacion-republica', marca: '1931',
   explica: `
 <p>La Segunda República fue <b>el primer régimen plenamente democrático de la historia de España</b>: sufragio universal (también femenino), amplios derechos y un ambicioso programa de <span class="mk">modernización</span>. Duró poco más de cinco años y acabó con un <b>golpe de Estado</b> que desembocó en la Guerra Civil.</p>
+${personas([
+  ['alcala-zamora', 'Niceto Alcalá-Zamora', '1877-1949', 'Presidente de la República 1931-1936.'],
+  ['azana', 'Manuel Azaña', '1880-1940', 'Jefe de Gobierno del bienio reformista; presidente desde 1936.'],
+  ['campoamor', 'Clara Campoamor', '1888-1972', 'Defendió en las Cortes el voto femenino.'],
+  ['victoria-kent', 'Victoria Kent', '1889-1987', 'Directora general de Prisiones; contra el voto femenino inmediato.'],
+  ['largo-caballero', 'Francisco Largo Caballero', '1869-1946', 'Ministro de Trabajo; ala revolucionaria del PSOE.'],
+  ['lerroux', 'Alejandro Lerroux', '1864-1949', 'Partido Radical; Gobierno del bienio de centro-derecha.'],
+  ['gil-robles', 'José María Gil-Robles', '1898-1980', 'Líder de la CEDA.'],
+  ['companys', 'Lluís Companys', '1882-1940', 'President de la Generalitat; 6 de octubre de 1934.'],
+  ['calvo-sotelo', 'José Calvo Sotelo', '1893-1936', 'Líder monárquico; su asesinato precipita el golpe.']
+], 'Protagonistas')}
 ${figEtapas}
 
-<h2>1. La proclamación y el Gobierno provisional (abril-diciembre 1931)</h2>
+<h2><span class="n">1</span>La proclamación y el Gobierno provisional (abril-diciembre 1931)</h2>
 <h3>Por qué cae la monarquía</h3>
 <p>Tras la dictadura de <b>Primo de Rivera</b> (1923-1930), <b>Alfonso XIII</b> quedó desprestigiado por haberla apoyado. En agosto de 1930, republicanos, socialistas y nacionalistas catalanes y gallegos firmaron el <span class="sub">Pacto de San Sebastián</span> para traer la República; su comité revolucionario se convertiría en el Gobierno provisional.</p>
 <div class="tl">
@@ -67,7 +79,7 @@ ${figEtapas}
 <p>Muy plural: desde la <b class="c1">derecha republicana</b> (Alcalá-Zamora, Miguel Maura) y el <b class="c4">Partido Radical</b> (Lerroux) hasta los <b class="c2">republicanos de izquierda</b> (Azaña), los <b class="c2">socialistas</b> (Largo Caballero, Prieto, De los Ríos) y nacionalistas catalanes y gallegos. Aprobó decretos urgentes: reforma militar, decretos agrarios (laboreo forzoso, términos municipales), escuelas y creación de la Guardia de Asalto.</p>
 <p>Primeros choques: la pastoral del <b>cardenal Segura</b> elogiando a la monarquía (fue expulsado) y la <b>quema de conventos</b> de mayo de 1931, que alejó a muchos católicos del nuevo régimen.</p>
 
-<h2>2. La Constitución de 1931</h2>
+<h2><span class="n">2</span>La Constitución de 1931</h2>
 <div class="box doc">«España es una República democrática de trabajadores de toda clase, que se organiza en régimen de Libertad y de Justicia. Los poderes de todos sus órganos emanan del pueblo. La República constituye un Estado integral, compatible con la autonomía de los Municipios y las Regiones.»<cite>Artículo 1.º de la Constitución de 1931</cite></div>
 <ul>
 <li><b>Soberanía popular</b> («los poderes emanan del pueblo») y <span class="mk">sufragio universal</span> para hombres y mujeres mayores de 23 años.</li>
@@ -79,7 +91,7 @@ ${figEtapas}
 <div class="box def"><b>Sufragio femenino</b>: reconocido por primera vez en 1931 tras el debate entre <b>Clara Campoamor</b> (a favor) y <b>Victoria Kent</b> (que temía la influencia de la Iglesia en el voto femenino). Las mujeres votaron por primera vez en noviembre de 1933.</div>
 <div class="box ojo">La Constitución se aprobó <b>sin el apoyo de la derecha católica</b>, sobre todo por los artículos religiosos. Desde el principio una parte de la sociedad no la sintió como propia: es una de las claves del fracaso de la República.</div>
 
-<h2>3. El bienio reformista (1931-1933)</h2>
+<h2><span class="n">3</span>El bienio reformista (1931-1933)</h2>
 <p>Con <b>Alcalá-Zamora</b> como presidente de la República y <b>Manuel Azaña</b> como jefe de Gobierno, gobernó una coalición de <b class="c2">republicanos de izquierda y socialistas</b>. Su objetivo: modernizar y democratizar España. Coincidió con la <b>crisis mundial de 1929</b>, que dificultó la financiación de las reformas.</p>
 ${figReformas}
 <h3>La reforma agraria, la más ambiciosa y la más frustrante</h3>
@@ -92,7 +104,7 @@ ${figReformas}
 ${figFuerzas}
 <p>La coalición se rompió en 1933. Alcalá-Zamora disolvió las Cortes y convocó elecciones para <b>noviembre de 1933</b>.</p>
 
-<h2>4. El bienio radical-cedista o de centro-derecha (1933-1935)</h2>
+<h2><span class="n">4</span>El bienio radical-cedista o de centro-derecha (1933-1935)</h2>
 <p>En las elecciones de 1933, las primeras en que <span class="mk">votaron las mujeres</span>, ganaron las derechas: la <b>CEDA</b> fue el partido más votado y el <b>Partido Radical</b> de Lerroux el segundo. Las izquierdas fueron divididas y los anarquistas hicieron campaña por la abstención. Alcalá-Zamora encargó el Gobierno a <b>Lerroux</b>, con el apoyo parlamentario de la CEDA.</p>
 <p><b>Contrarreforma</b>: se paralizó la reforma agraria (y se devolvieron tierras), se suavizó la política religiosa, se anularon o vaciaron leyes laborales y se <b>amnistió a los golpistas de 1932</b>.</p>
 <h3>La Revolución de octubre de 1934</h3>
@@ -103,7 +115,7 @@ ${figFuerzas}
 </ul>
 <p>En 1935 la CEDA ganó peso (Gil Robles ministro de la Guerra, Franco jefe del Estado Mayor). El Partido Radical se hundió por los escándalos de corrupción del <b>estraperlo</b> y del asunto Nombela, y Alcalá-Zamora convocó elecciones para el <b>16 de febrero de 1936</b>.</p>
 
-<h2>5. El Frente Popular (febrero-julio 1936)</h2>
+<h2><span class="n">5</span>El Frente Popular (febrero-julio 1936)</h2>
 <p>Las izquierdas se unieron en el <span class="cir">Frente Popular</span> (republicanos de izquierda, socialistas, comunistas, POUM…), siguiendo la estrategia antifascista de la Internacional Comunista. Programa: <b>amnistía</b> para los presos de octubre de 1934 y vuelta a las reformas. Ganaron por un margen estrecho en votos, pero con amplia mayoría de escaños; las derechas ganaron en el interior rural.</p>
 <ul>
 <li><b>Azaña</b> volvió al Gobierno y en mayo fue elegido <b>presidente de la República</b> (las Cortes destituyeron a Alcalá-Zamora). Jefe de Gobierno: <b>Casares Quiroga</b>.</li>
@@ -113,7 +125,7 @@ ${figFuerzas}
 <h3>El golpe de Estado</h3>
 <p>La conspiración militar (dirigida técnicamente por el general <b>Mola</b>, con <b>Sanjurjo</b> como jefe y apoyo de la UME) se preparaba desde la victoria del Frente Popular. El Gobierno alejó a los generales sospechosos (Franco a Canarias, Mola a Navarra, Goded a Baleares), sin éxito. El <b>17 de julio de 1936</b> se sublevó el ejército de África y el 18 la sublevación se extendió a la península. Su fracaso parcial dio paso a la <b>Guerra Civil</b>.</p>
 
-<h2>6. Claves para el examen: ¿por qué fracasó la República?</h2>
+<h2><span class="n">6</span>Claves para el examen: ¿por qué fracasó la República?</h2>
 <ul>
 <li><b>Contexto internacional</b> hostil: crisis de 1929 y auge de los fascismos en Europa.</li>
 <li><b>Reformas profundas en poco tiempo</b>, con poco dinero, que asustaron a las élites (terratenientes, Iglesia, ejército) y frustraron a los jornaleros.</li>
@@ -123,7 +135,7 @@ ${figFuerzas}
 <div class="box ojo">En la pregunta 4 (transversal) suelen pedir <b>comparar</b>: la Constitución de 1931 con la de 1876 o la de 1978, el voto femenino, la relación Iglesia-Estado o las reformas agrarias (desamortizaciones del XIX frente a la reforma de 1932). Ten preparadas esas comparaciones.</div>
 `,
   esquema: R`
-<div class="blk"><h4>1931 · Proclamación <small>abril–diciembre</small></h4><ul>
+<div class="blk"><h4>1931 · Proclamación <small>abril–diciembre</small></h4>${caras([['alcala-zamora', 'Alcalá-Zamora'], ['azana', 'Azaña'], ['campoamor', 'Campoamor']])}<ul>
 <li>Pacto de San Sebastián (1930) → <b>municipales 12-IV-1931</b> → <span class="mk">14 de abril</span>: República; Alfonso XIII al exilio</li>
 <li>Gobierno provisional: <b>Alcalá-Zamora</b> · Cortes Constituyentes (junio)</li></ul></div>
 <div class="blk"><h4>Constitución de 1931 <small>9-XII-1931</small></h4><div class="chips">

@@ -290,6 +290,7 @@ function pauView(t, b, k = 0) {
     ${t.pau.length > 1 ? `<div class="seg">${t.pau.map((p, i) => `<button class="${i === k ? 'on' : ''}" data-px="${i}">${esc(p.corto)}</button>`).join('')}</div>` : ''}
     <span class="src">${esc(ex.fuente)}</span>
     ${ex.intro ? `<p style="color:var(--mute);margin:4px 0 0">${ex.intro}</p>` : ''}
+    ${ex.doc ? `<div class="box doc" style="margin-top:14px">${ex.doc}</div>` : ''}
     ${ex.preguntas.map(q => `<div class="pq"><h4>${q.enun} <small style="color:var(--mute);font-weight:500">(${q.pts} p)</small></h4>
       ${q.doc ? `<div class="box doc">${q.doc}</div>` : ''}
       <textarea id="r-${q.id}" data-q="${q.id}" placeholder="Escribe tu respuesta como en el examen…" style="min-height:${q.alto || 160}px">${esc(saved[q.id] || '')}</textarea>
@@ -309,7 +310,7 @@ async function corregir(t, ex, key) {
   out.innerHTML = '<div class="ai"><h4>Corrigiendo…</h4><p style="color:var(--mute)">Leyendo tus respuestas con los criterios oficiales de la Conselleria.</p></div>';
   const prompt = `Eres corrector de la PAU de la Comunitat Valenciana, asignatura ${asig(t.asig).nombre}. Corrige las respuestas de un alumno de 2.º de Bachillerato aplicando ESTRICTAMENTE los criterios oficiales de corrección que se indican. Sé justo y exigente como un corrector real, pero explica en español, tuteando, de forma clara y constructiva.
 
-EXAMEN: ${ex.fuente}
+EXAMEN: ${ex.fuente}${ex.doc ? `\nTEXTO DEL EXAMEN: ${ex.doc.replace(/<[^>]+>/g, ' ')}` : ''}
 ${ex.preguntas.map(q => `### Pregunta ${q.id} (máximo ${q.pts} puntos)
 Enunciado: ${q.enun}${q.doc ? `\nFuente: ${q.doc.replace(/<[^>]+>/g, ' ')}` : ''}
 Criterio oficial: ${q.crit}
