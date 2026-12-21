@@ -233,5 +233,11 @@ window.PAU_IMG = {
 "aut": "Autor desconocido",
 "lic": "Public domain",
 "url": "https://commons.wikimedia.org/wiki/File:USS_Maine_entering_Havana_harbor_HD-SN-99-01929.JPEG"
+},
+"canalejas": {
+"f": "José_Canalejas_(cropped).png",
+"aut": "Bain News Service, publisher",
+"lic": "Public domain",
+"url": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Canalejas_%28cropped%29.png"
 }
 };

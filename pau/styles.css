@@ -305,3 +305,4 @@ del{color:var(--ko)}ins{color:var(--ok);text-decoration:none;font-weight:600}
 .sg small{color:var(--mute);font-size:12px}
 .sg.ok{border-color:var(--ok)}.sg.ko{border-color:var(--ko)}
 .sg del{font-size:11.5px;color:var(--ko)}
+.katex-display{overflow-x:auto;overflow-y:hidden;max-width:100%;padding:2px 0}
