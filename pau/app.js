@@ -205,7 +205,7 @@ function ejercicios(t, b) {
   if (t.lab) $('#m-lab').onclick = () => { LS.set('modo:' + t.id, 'lab'); ejercicios(t, b); };
   $('#m-test').onclick = () => { LS.set('modo:' + t.id, 'test'); ejercicios(t, b); };
   $('#m-pau').onclick = () => { LS.set('modo:' + t.id, 'pau'); ejercicios(t, b); };
-  if (modo === 'lab') labList(t, $('#ejb')); else if (modo === 'test') testView(t, $('#ejb')); else pauView(t, $('#ejb'));
+  if (modo === 'lab') labList(t, $('#ejb')); else if (modo === 'test') testView(t, $('#ejb')); else pauView(t, $('#ejb'), Math.min(LS.get('pauk:' + t.id, 0), (t.pau || []).length - 1) || 0);
   math(b);
 }
 const ejHead = (e, small) => `<span class="src">${esc(e.fuente)}</span><div class="enun ${small ? 'small' : ''}">${e.enun}</div>`;
@@ -427,6 +427,7 @@ let SAMPLE;
 const getSample = () => SAMPLE ?? (SAMPLE = (window.claude?.use ? window.claude.use('sample').catch(() => null) : Promise.resolve(null)));
 const words = s => (String(s).trim().match(/\S+/g) || []).length;
 function pauView(t, b, k = 0) {
+  LS.set('pauk:' + t.id, k);
   const ex = t.pau[k], key = `pau:${t.id}:${k}`, saved = LS.get(key, {});
   b.innerHTML = `<div class="card" style="max-width:900px">
     ${t.pau.length > 1 ? `<div class="seg">${t.pau.map((p, i) => `<button class="${i === k ? 'on' : ''}" data-px="${i}">${esc(p.corto)}</button>`).join('')}</div>` : ''}
@@ -437,12 +438,51 @@ function pauView(t, b, k = 0) {
       ${q.doc ? `<div class="box doc">${q.doc}</div>` : ''}
       <textarea id="r-${q.id}" data-q="${q.id}" placeholder="Escribe tu respuesta como en el examen…" style="min-height:${q.alto || 160}px">${esc(saved[q.id] || '')}</textarea>
       <div class="wc" id="wc-${q.id}">${words(saved[q.id] || '')} palabras${q.pal ? ` · orientativo ${q.pal}` : ''}</div></div>`).join('')}
-    <div class="foot"><button class="btn" id="vercrit">Ver criterios oficiales</button><button class="btn pri" id="corr">Corregir con IA</button></div>
+    <div class="foot"><button class="btn" id="pasar" style="margin-right:auto">Pasar a otro dispositivo</button><button class="btn" id="vercrit">Ver criterios oficiales</button><button class="btn pri" id="corr">Corregir con IA</button></div>
     <div id="crit"></div><div id="aiout"></div></div>`;
   b.querySelectorAll('[data-px]').forEach(x => x.onclick = () => pauView(t, b, +x.dataset.px));
   b.oninput = ev => { const q = ev.target.dataset.q; if (!q) return; const s = LS.get(key, {}); s[q] = ev.target.value; LS.set(key, s); const qq = ex.preguntas.find(p => p.id === q); $('#wc-' + q).textContent = `${words(ev.target.value)} palabras${qq.pal ? ` · orientativo ${qq.pal}` : ''}`; };
-  $('#vercrit').onclick = () => { $('#crit').innerHTML = `<div class="ai"><h4>Criterios de corrección oficiales</h4>${ex.preguntas.map(q => `<p><b>${q.enun}</b><br>${esc(q.crit)}</p>`).join('')}<p><b>Ortografía y expresión:</b> ${esc(ex.orto)}</p></div>`; };
+  $('#vercrit').onclick = () => { delete $('#crit').dataset.pasar; $('#crit').innerHTML = `<div class="ai"><h4>Criterios de corrección oficiales</h4>${ex.preguntas.map(q => `<p><b>${q.enun}</b><br>${esc(q.crit)}</p>`).join('')}<p><b>Ortografía y expresión:</b> ${esc(ex.orto)}</p></div>`; };
   $('#corr').onclick = () => corregir(t, ex, key);
+  $('#pasar').onclick = () => { const c = $('#crit'); if (c.dataset.pasar) { c.innerHTML = ''; delete c.dataset.pasar; return; } c.dataset.pasar = 1; panelPasar(c, { v: 1, t: t.id, k, f: ex.fuente, r: LS.get(key, {}) }, () => pauView(t, b, k)); };
+}
+/* --- pasar respuestas entre dispositivos (sin servidor: código para copiar y pegar) --- */
+const COD = 'PAU27·';
+function panelPasar(el, dato, alCargar) {
+  const todo = !dato;
+  el.innerHTML = `<div class="ai"><h4>${todo ? 'Copia de seguridad de todo tu progreso' : 'Pasar estas respuestas a otro dispositivo'}</h4>
+    <p style="color:var(--mute)">Lo que escribes se guarda solo en este dispositivo. Para seguir en otro (por ejemplo, escribir en el iPad y corregir con IA en el móvil):</p>
+    <ol style="color:var(--mute);margin-top:0"><li>Aquí, pulsa <b>Copiar código</b>.</li><li>Pásalo al otro dispositivo: pegándolo directamente si los dos usan el mismo ID de Apple, o enviándotelo por WhatsApp, AirDrop, Notas o correo.</li><li>Allí, abre esta misma pregunta (o cualquier pregunta tipo PAU), pulsa <b>Pasar a otro dispositivo</b>, pega el código abajo y pulsa <b>Cargar</b>.</li></ol>
+    <div class="foot" style="justify-content:flex-start;margin-top:6px"><button class="btn pri" id="pz-copiar">Copiar código</button><span id="pz-ok" style="align-self:center;color:var(--mute)"></span></div>
+    <textarea id="pz-out" readonly style="display:none;min-height:90px;font-size:13px"></textarea>
+    <label for="pz-in" style="display:block;font-weight:600;margin:16px 0 6px">Pega aquí un código traído de otro dispositivo</label>
+    <textarea id="pz-in" placeholder="PAU27·{…}" style="min-height:90px;font-size:13px"></textarea>
+    <div class="foot" style="justify-content:flex-start"><button class="btn" id="pz-cargar">Cargar</button><span id="pz-msg" style="align-self:center"></span></div></div>`;
+  const q = s => el.querySelector(s);
+  q('#pz-copiar').onclick = async () => {
+    const d = todo ? { v: 1, todo: Object.fromEntries(Object.keys(localStorage).filter(k => k.startsWith('pau27:')).map(k => [k, localStorage.getItem(k)])) } : dato;
+    const code = COD + JSON.stringify(d), out = q('#pz-out');
+    out.value = code; out.style.display = 'block';
+    try { await navigator.clipboard.writeText(code); q('#pz-ok').textContent = 'Copiado. Ya puedes pegarlo en el otro dispositivo.'; }
+    catch (e) { out.focus(); out.select(); q('#pz-ok').textContent = 'Selecciona el texto de abajo y cópialo (mantén pulsado → Copiar).'; }
+  };
+  q('#pz-cargar').onclick = () => {
+    const msg = q('#pz-msg'), raw = q('#pz-in').value, i = raw.indexOf('{'), j = raw.lastIndexOf('}');
+    let d; try { d = JSON.parse(raw.slice(i, j + 1)); } catch (e) { d = null; }
+    const mal = m => { msg.className = 'fb ko'; msg.style.margin = 0; msg.textContent = m; };
+    if (!d || i < 0) return mal('Ese texto no es un código válido. Cópialo entero, desde «PAU27·» hasta la última llave.');
+    if (d.todo && typeof d.todo === 'object') {
+      let n = 0; for (const [k, v] of Object.entries(d.todo)) if (k.startsWith('pau27:') && typeof v === 'string') { try { localStorage.setItem(k, v); n++; } catch (e) {} }
+      msg.className = 'fb ok'; msg.style.margin = 0; msg.textContent = `Progreso cargado (${n} datos).`; return;
+    }
+    const tt = TEMAS.find(x => x.id === d.t);
+    if (!tt || !tt.pau || !tt.pau[d.k] || !d.r || typeof d.r !== 'object') return mal('El código no corresponde a ninguna pregunta de la app.');
+    const r = {}; for (const p of tt.pau[d.k].preguntas) if (typeof d.r[p.id] === 'string') r[p.id] = d.r[p.id];
+    LS.set(`pau:${tt.id}:${d.k}`, r); LS.set('modo:' + tt.id, 'pau'); LS.set('pauk:' + tt.id, +d.k);
+    if (dato && tt.id === dato.t && +d.k === dato.k) return alCargar();
+    msg.className = 'fb ok'; msg.style.margin = 0;
+    msg.innerHTML = `Respuestas cargadas en <a href="#${tt.id}-ejercicios">${esc(tt.titulo)} · ${esc(tt.pau[d.k].corto)}</a>.`;
+  };
 }
 async function corregir(t, ex, key) {
   const out = $('#aiout'), resp = LS.get(key, {});
@@ -489,6 +529,7 @@ function informe(r, ex) {
       ${o.explicacion ? `<p style="color:var(--mute)">${esc(o.explicacion)}</p>` : ''}</div></div>`;
 }
 
+{ const bt = $('#copia'), out = $('#copiaout'); if (bt) bt.onclick = () => { if (out.innerHTML) { out.innerHTML = ''; return; } panelPasar(out, null); }; }
 addEventListener('hashchange', route);
 route();
 }
