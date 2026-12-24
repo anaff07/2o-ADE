@@ -1,21 +1,25 @@
 /* Comprueba recetas y menús contra las reglas de la pauta. Uso: node tools/validar.cjs */
 const fs = require('fs'), vm = require('vm'), path = require('path'), D = path.join(__dirname, '../data/');
 const c = { window: {} }; c.window = c; vm.createContext(c);
-for (const f of ['ingredientes', 'recetas-baja', 'recetas-alta', 'menus']) vm.runInContext(fs.readFileSync(D + f + '.js', 'utf8'), c);
+for (const f of ['ingredientes', 'recetas-baja', 'recetas-alta', 'normales-baja', 'normales-alta', 'menus']) vm.runInContext(fs.readFileSync(D + f + '.js', 'utf8'), c);
 const B = c.B, err = [], has = (r, f) => r.ing.some(x => B.ING[x.k].f.includes(f));
 const N = { LD: 10, LS: 5, LC: 30, LN: 30, LX: 20, HD: 10, HS: 5, HC: 30, HN: 30 };
 const CH = { LD: [0, 25], LS: [0, 15], LC: [0, 25], LN: [0, 22], LX: [0, 15], HD: [40, 90], HS: [35, 90], HC: [52, 110], HN: [28, 65] };
 const KC = { LD: [300, 500], LS: [300, 500], LC: [480, 720], LN: [280, 430], LX: [90, 260], HD: [330, 560], HS: [330, 560], HC: [550, 780], HN: [320, 480] };
 const PR = { LC: 30, LN: 18, HC: 20, HN: 9 };
+for (const t of [N, CH, KC, PR]) for (const k of Object.keys(t)) t['N' + k] = t[k];
 for (const s in N) { const n = B.REC.filter(r => r.s === s).length; if (n !== N[s]) err.push(`${s}: ${n} recetas, deben ser ${N[s]}`); }
 const names = {};
 for (const r of B.REC) {
   const e = m => err.push(`${r.id} ${r.n}: ${m} [${r.kc} kcal P${r.p} C${r.c}]`);
   if (names[r.n]) e('nombre repetido'); names[r.n] = 1;
   if (!r.en || r.pasos.length < 1 || !r.min) e('incompleta');
-  if (r.ing.filter(x => B.ING[x.k].f.includes('*')).length > 1) e('más de una verdura con asterisco');
-  for (const x of r.ing) { if (x.q > (B.MAX[x.k] || 1e9)) e(`${x.k} ${x.q} supera el máximo`); if (!x.q && B.ING[x.k].u !== 'x') e(x.k + ' sin cantidad'); }
-  if (r.ing.reduce((a, x) => a + (B.ING[x.k].f.includes('F') ? x.q : 0), 0) > 150) e('demasiada fruta');
+  const libre = r.s[0] === 'N', prohibido = r.ing.filter(x => /[GLOPM]/.test(B.ING[x.k].f));
+  if (!libre && prohibido.length) e('no apta: ' + prohibido.map(x => x.k));
+  if (r.ing.some(x => x.k === 'huevo' && x.q > 2)) e('más de 2 huevos');
+  if (!libre && r.ing.filter(x => B.ING[x.k].f.includes('*')).length > 1) e('más de una verdura con asterisco');
+  for (const x of r.ing) { if (!libre && x.q > (B.MAX[x.k] || 1e9)) e(`${x.k} ${x.q} supera el máximo`); if (!x.q && B.ING[x.k].u !== 'x') e(x.k + ' sin cantidad'); }
+  if (r.ing.reduce((a, x) => a + (B.ING[x.k].f.includes('F') ? x.q : 0), 0) > (libre ? 200 : 150)) e('demasiada fruta');
   if (r.c < CH[r.s][0] || r.c > CH[r.s][1]) e('hidratos'); if (r.kc < KC[r.s][0] || r.kc > KC[r.s][1]) e('energía');
   if (PR[r.s] && r.p < PR[r.s]) e('poca proteína');
 }

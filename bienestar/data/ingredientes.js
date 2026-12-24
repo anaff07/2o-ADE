@@ -1,10 +1,15 @@
 /* Base de ingredientes. Valores aproximados por 100 g (crudo salvo que se indique).
    clave|nombre|categoría|unidad|kcal|proteína|hidratos|marcas|gramos por pieza
-   marcas: * verdura limitada (solo una por comida) · H huevo · R carne roja · A pescado azul · S crucífera (azufre) · F fruta */
+   marcas: * verdura limitada (solo una por comida) · H huevo · R carne roja · A pescado azul · S crucífera (azufre) · F fruta
+   en normales: G gluten · L lactosa · O ajo, cebolla o puerro · P legumbre · M otro alimento alto en FODMAP */
 window.B = window.B || {};
 B.MAX = { calabacin: 75, calabaza: 75, pepino: 75, judiaverde: 75, berenjena: 75, bokchoy: 75, brocoli: 75, hinojo: 48, edamame: 90, boniato: 75, yuca: 75, chia: 5, lino: 5, bebidaavena: 100, choco: 20, avena: 60, huevo: 1, tomate: 150 };
 B.ING = {};
-`acelga|Acelgas|Verdura||19|1.8|2.1
+B.addIng = t => t.trim().split('\n').forEach(l => {
+  const [k, n, cat, u = '', kc = 0, p = 0, c = 0, f = '', g = 0] = l.split('|');
+  B.ING[k] = { k, n, cat, u, kc: +kc, p: +p, c: +c, f, g: +g };
+});
+B.addIng(`acelga|Acelgas|Verdura||19|1.8|2.1
 espinaca|Espinacas|Verdura||23|2.9|1.4
 zanahoria|Zanahoria|Verdura||41|.9|6.8||80
 tomate|Tomate|Verdura||18|.9|2.7||120
@@ -73,19 +78,19 @@ caballa|Caballa en aceite de oliva (escurrida)|Pescado||200|23|0|A
 sardina|Sardinas en aceite de oliva (escurridas)|Pescado||205|24|0|A
 boqueron|Boquerones limpios|Pescado||130|18|0|A
 trucha|Trucha en filetes|Pescado||120|20|0|A
-huevo|Huevo|Lácteos SL y huevos|ud|140|12.5|.7|H|55
-yogur|Yogur natural sin lactosa|Lácteos SL y huevos||60|4|4.5
-batido|Queso fresco batido sin lactosa|Lácteos SL y huevos||50|8|3.8
-kefir|Kéfir sin lactosa|Lácteos SL y huevos||55|3.5|4
-leche|Leche sin lactosa|Lácteos SL y huevos|ml|46|3.3|4.7
-quesosl|Queso en lonchas sin lactosa|Lácteos SL y huevos||330|24|.3
-mozza|Mozzarella sin lactosa|Lácteos SL y huevos||240|18|.5
-parmesano|Parmesano curado|Lácteos SL y huevos||400|33|0
-curado|Queso curado de oveja o cabra|Lácteos SL y huevos||440|26|.3
-mantequilla|Mantequilla|Lácteos SL y huevos||745|.6|.5
-almendra|Bebida de almendra 0 % azúcar|Lácteos SL y huevos|ml|14|.5|.2
-bebidaavena|Bebida de avena sin gluten|Lácteos SL y huevos|ml|45|.8|7
-tofu|Tofu firme|Lácteos SL y huevos||130|14|1.5
+huevo|Huevo|Lácteos y huevos|ud|140|12.5|.7|H|55
+yogur|Yogur natural sin lactosa|Lácteos y huevos||60|4|4.5
+batido|Queso fresco batido sin lactosa|Lácteos y huevos||50|8|3.8
+kefir|Kéfir sin lactosa|Lácteos y huevos||55|3.5|4
+leche|Leche sin lactosa|Lácteos y huevos|ml|46|3.3|4.7
+quesosl|Queso en lonchas sin lactosa|Lácteos y huevos||330|24|.3
+mozza|Mozzarella sin lactosa|Lácteos y huevos||240|18|.5
+parmesano|Parmesano curado|Lácteos y huevos||400|33|0
+curado|Queso curado de oveja o cabra|Lácteos y huevos||440|26|.3
+mantequilla|Mantequilla|Lácteos y huevos||745|.6|.5
+almendra|Bebida de almendra 0 % azúcar|Lácteos y huevos|ml|14|.5|.2
+bebidaavena|Bebida de avena sin gluten|Lácteos y huevos|ml|45|.8|7
+tofu|Tofu firme|Lácteos y huevos||130|14|1.5
 nuez|Nueces peladas|Semillas y frutos secos||654|15|7
 cacahuete|Cacahuetes naturales|Semillas y frutos secos||585|26|11
 crema|Crema de cacahuete 100 %|Semillas y frutos secos||600|26|12
@@ -144,15 +149,14 @@ cilantro|Cilantro fresco|Especias y hierbas|x
 perejil|Perejil fresco|Especias y hierbas|x
 eneldo|Eneldo|Especias y hierbas|x
 menta|Menta o hierbabuena|Especias y hierbas|x
-moscada|Nuez moscada|Especias y hierbas|x`.split('\n').forEach(l => {
-  const [k, n, cat, u = '', kc = 0, p = 0, c = 0, f = '', g = 0] = l.split('|');
-  B.ING[k] = { k, n, cat, u, kc: +kc, p: +p, c: +c, f, g: +g };
-});
+moscada|Nuez moscada|Especias y hierbas|x`);
 /* Recetas: una por línea → nombre ~ minutos ~ ingredientes para 1 ración ~ pasos separados por " / " ~ descripción para la imagen */
 B.SEC = {
   LD: ['baja', 'Desayunos y snacks dulces'], LS: ['baja', 'Desayunos y snacks salados'], LC: ['baja', 'Comidas'], LN: ['baja', 'Cenas ligeras'], LX: ['baja', 'Snacks para los antojos'],
   HD: ['alta', 'Desayunos y snacks dulces'], HS: ['alta', 'Desayunos y snacks salados'], HC: ['alta', 'Comidas'], HN: ['alta', 'Cenas ligeras']
 };
+/* Las secciones normales (sin restricción de FODMAP) repiten categorías con una N delante */
+Object.keys(B.SEC).forEach(k => B.SEC['N' + k] = B.SEC[k]);
 B.REC = []; B.R = {};
 B.add = (s, txt) => txt.trim().split('\n').forEach((l, i) => {
   const [n, min, ing, pasos, en] = l.split('~').map(x => x.trim()), id = s + String(i + 1).padStart(2, '0');

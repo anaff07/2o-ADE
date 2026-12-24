@@ -27,9 +27,14 @@ const pic = (r, c = 'pic') => `<img class="${c}" src="img/${r.id}.webp" alt="${e
 const hechos = r => `${r.min} min · ${r.c} g hidratos` + (S.kcal ? ` · ${r.kc} kcal` : ` · ${r.p} g proteína`);
 const meal = (id, t) => { const r = B.R[id]; return `<a class="meal" href="#receta-${id}">${pic(r)}<span><small>${t}</small><b>${esc(r.n)}</b><small>${hechos(r)}</small></span></a>`; };
 const head = (t, p, back) => `<header class="head">${back ? `<a class="back" href="#${back[0]}">‹ ${back[1]}</a>` : ''}<h1>${t}</h1>${p ? `<p>${p}</p>` : ''}</header>`;
+/* Título en dos tonos: lo que va tras la preposición, en cursiva */
+const titulo = n => { const i = n.search(/ (con|de|del|en|al|a la|y) /); return i < 0 ? esc(n) : `${esc(n.slice(0, i))} <i>${esc(n.slice(i + 1))}</i>`; };
+const foto = k => `sec/${k}.webp`;
+const tile = (h, f, t, s, c = '') => `<a class="tile ${c}" href="#${h}">${f ? `<img src="${foto(f)}" alt="" width="512" height="640">` : ''}<span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</a>`;
+const cover = (f, t) => `<header class="cover"><img src="${foto(f)}" alt="" width="512" height="640"><h1>${t}</h1></header>`;
 const tag = a => `<span class="tag ${a ? 'alta' : ''}">${a ? 'Alto en hidratos' : 'Bajo en hidratos'}</span>`;
 const tabs = (l, cur) => `<div class="tabs">${l.map(([h, t]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
-const SUBS = [['suplementos', 'Guía'], ['registro', 'Registro']], DIE = [['dieta', 'Mi pauta'], ['recetas', 'Recetas'], ['menus', 'Menús'], ['compra', 'Compra'], ['alimentos', 'Alimentos']];
+const SUBS = [['suplementos', 'Guía'], ['registro', 'Registro']], DIE = [['recetas', 'Recetas'], ['menus', 'Menús'], ['compra', 'Compra'], ['dieta', 'Mi pauta'], ['alimentos', 'Alimentos']];
 /* ---------- Suplementos ---------- */
 const fase = d => { if (!S.plan || !S.ini) return null; const n = Math.round((mk(d) - mk(S.ini)) / 864e5) + 1; if (n < 1) return { n }; const f = B.PLANES[S.plan].fases.find(f => n <= f.hasta); return { n, f }; };
 const tomas = d => { const f = fase(d); if (!f || !f.f) return []; return f.f.t.concat(S.propios.map((p, i) => ['propio' + p.id, p.n, p.d, p.m])).filter(t => !S.off.includes(t[0])).map(t => ({ id: t[0] + '-' + t[3], k: t[0], n: t[1], d: t[2], m: t[3] })); };
@@ -40,11 +45,36 @@ const lista = i => {
   m.d.forEach(d => { d.forEach(id => B.R[id].ing.forEach(x => sum(x.k, x.q))); B.POSTRE.forEach(x => sum(x.k, x.q)); });
   const cats = {};
   Object.entries(t).forEach(([k, q]) => { const g = B.ING[k], s = g.u === 'ud' ? 1 : q > 1000 ? 100 : q > 200 ? 50 : 10; (cats[g.cat] ||= []).push({ k, n: g.n, q: Math.ceil(q / s - 1e-9) * s }); });
-  return ['Verdura', 'Fruta', 'Carne', 'Pescado', 'Lácteos SL y huevos', 'Semillas y frutos secos', 'Despensa', 'Especias y hierbas'].filter(c => cats[c]).map(c => [c, cats[c].sort((a, b) => a.n.localeCompare(b.n, 'es'))]);
+  return ['Verdura', 'Fruta', 'Carne', 'Pescado', 'Lácteos y huevos', 'Semillas y frutos secos', 'Despensa', 'Especias y hierbas'].filter(c => cats[c]).map(c => [c, cats[c].sort((a, b) => a.n.localeCompare(b.n, 'es'))]);
 };
 let q = '', tipo = dow(hoy()), sec = '', antojo = 0;
 /* ---------- Vistas ---------- */
 const V = {
+  inicio() {
+    const i = dow(hoy()), a = alta(i), m = B.MENUS[S.menu], [h, t] = hechas(hoy());
+    return `<header class="marca"><h1>Mi <i>bienestar</i></h1><small>${new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</small></header><div class="mos">
+    ${tile('nutricion', 'nutricion', 'Nutrición', 'Recetas, menús y suplementos', 'ancho')}
+    ${tile('hoy', '', NOM[i], (i > 4 ? 'Ideas para el fin de semana' : esc(B.R[m.d[i][1]].n)) + '<br><br>' + (a ? 'Día alto en hidratos' : 'Día bajo en hidratos'), 'papel')}
+    ${tile('deporte', 'deporte', 'Deporte', '', 'medio')}
+    ${tile('rutinas', 'rutinas', 'Rutinas', '', 'medio')}
+    ${tile('registro', '', S.plan && t ? `${h} <i>de</i> ${t}` : 'Registro', S.plan && t ? 'Tomas de suplementos hechas hoy' : 'Marca tus suplementos y cómo te sientes', 'papel')}
+    ${tile('recetas', 'recetas', 'Recetas', '', 'arriba')}${tile('compra', 'compra', 'Compra', '', '')}</div>`;
+  },
+  nutricion() {
+    return `<header class="marca"><h1>Nutrición</h1></header><div class="mos">
+    ${tile('recetas', 'recetas', 'Recetas', 'Bajas en FODMAP y normales', 'ancho')}
+    ${tile('menus', 'menus', 'Menús', 'Seis semanas para rotar', 'arriba')}${tile('compra', 'compra', 'Compra', esc(B.MENUS[S.menu].n))}
+    ${tile('suplementos', 'suplementos', 'Suplementos', 'Guía del tratamiento')}${tile('registro', '', 'Registro', 'Tomas, síntomas y comidas que te sientan mal', 'papel')}
+    ${tile('dieta', '', 'Mi pauta', 'Las reglas de tu nutricionista y tus datos', 'papel')}${tile('alimentos', 'alimentos', 'Alimentos', 'Qué sí y qué no', 'arriba')}</div>`;
+  },
+  recetas() {
+    const n = f => B.REC.filter(r => (r.s[0] === 'N') === f).length;
+    return head('Recetas') + tabs(DIE, 'recetas') + `<div class="mos">${tile('fodmap', 'fodmap', 'Bajas en <i>FODMAP</i>', n(false) + ' recetas con la pauta de tu nutricionista', 'ancho')}${tile('normales', 'normales', 'Normales', n(true) + ' recetas sin restricción de FODMAP', 'ancho')}</div>`;
+  },
+  fodmap() { return V.listado(false); },
+  normales() { return V.listado(true); },
+  deporte() { return cover('correr', 'Deporte') + '<div class="pad"><h2>En preparación</h2><p>Este apartado está vacío hasta definir qué quieres entrenar y registrar.</p></div>'; },
+  rutinas() { return cover('rutinas', 'Rutinas') + '<div class="pad"><h2>En preparación</h2><p>Aquí irán tus rutinas de salud.</p></div>'; },
   hoy() {
     const i = dow(hoy()), m = B.MENUS[S.menu], a = alta(i), [h, t] = hechas(hoy()), lx = B.REC.filter(r => r.s === 'LX'), f = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
     const finde = i > 4 ? ['HD', 'HC', 'LX', 'HN'].map((s, j) => { const l = B.REC.filter(r => r.s === s); return l[(mk(hoy()).getDate() * 3 + j) % l.length].id; }) : null;
@@ -54,8 +84,7 @@ const V = {
     <h2>Suplementos</h2>${S.plan ? `<div class="box"><h3>${t ? `${h} de ${t} tomas hechas` : fase(hoy()).n < 1 ? 'Tu plan aún no ha empezado' : 'Plan terminado'}</h3><div class="bar"><i style="width:${t ? h / t * 100 : 0}%"></i></div><a class="btn" href="#registro">Abrir registro</a></div>` : `<div class="box"><p>Aún no has elegido un plan.</p><a class="btn" href="#registro">Elegir plan</a></div>`}
     <h2>Tengo un antojo</h2><p>En los días antes de la regla el hambre sube de verdad. Come algo con calma, sin compensar después.</p>
     ${[0, 1, 2].map(j => meal(lx[(antojo * 3 + j + i * 2) % lx.length].id, 'Snack bajo en hidratos')).join('')}
-    <p style="margin-top:14px"><button class="sec" data-a="antojo">Ver otras ideas</button></p>
-    <h2>Próximamente</h2><div class="pron"><div class="box"><h3>Deporte</h3><small>Apartado 2</small></div><div class="box"><h3>Rutinas</h3><small>Apartado 3</small></div></div></div>`;
+    <p style="margin-top:14px"><button class="sec" data-a="antojo">Ver otras ideas</button></p></div>`;
   },
   suplementos() {
     return head('Suplementos', 'Ronda herbal de 6 semanas para una recaída de sulfuro, y qué tomar después.') + tabs(SUBS, 'suplementos') + `<div class="pad">
@@ -94,27 +123,31 @@ const V = {
       if (ob && (ob / (al / 100) ** 2 < 18.5 || (gr && gr < 18))) r += `<div class="box warn"><h3>Revisa ese objetivo</h3><p>${gr ? `Pesar ${num(ob)} kg conservando tu músculo supondría un ${num(Math.max(gr, 0))} % de grasa. ` : ''}Por debajo del 18 % aproximadamente puedes perder la regla, hueso y energía. Para llegar tendrías que perder músculo, justo lo contrario de lo que buscas. Mejor mide el avance con fuerza, contorno y cómo te queda la ropa.</p></div>`;
     }
     return head('Mi pauta', 'Bajo en FODMAP y azufre, con ciclado de hidratos.') + tabs(DIE, 'dieta') + `<div class="pad">
-    <h2>Tu semana</h2><div class="week">${NOM.map((x, i) => `<div style="border-radius:14px;padding:10px 0;text-align:center;font-weight:700;${alta(i) ? 'background:var(--acc);color:#2a1200' : 'background:var(--soft)'}">${i === 2 ? 'X' : x[0]}</div>`).join('')}</div><p>${tag(1)} miércoles, sábado y domingo. ${tag(0)} el resto. «Bajo» aquí son entre 30 y 55 g al día. Si entrenas fuerte, duermes mal o estás en los días previos a la regla, pasa ese día a alto.</p>
+    <h2>Tu semana</h2><div class="week">${NOM.map((x, i) => `<div class="${alta(i) ? 'a' : ''}">${i === 2 ? 'X' : x[0]}</div>`).join('')}</div><p>${tag(1)} miércoles, sábado y domingo. ${tag(0)} el resto. «Bajo» aquí son entre 30 y 55 g al día. Si entrenas fuerte, duermes mal o estás en los días previos a la regla, pasa ese día a alto.</p>
     <h2>Reglas de tu nutricionista</h2><div class="box"><ul><li>3 comidas, con unas 4 horas entre ellas. La merienda, solo si tienes hambre</li><li>1,7 litros de agua, mejor entre horas</li><li>Masticar bien y sin prisa</li><li>60 minutos de ejercicio casi todos los días</li><li>Una sola verdura limitada por comida</li><li>Huevo en días alternos</li><li>Carne roja y pescado azul, 2 veces por semana cada uno</li></ul></div>
     <h2>En la etiqueta</h2><div class="box"><ul><li>Sin gluten</li><li>Azúcar por debajo de 6 g por 100 g</li><li>Quesos: menos de 0,5 g de azúcar por 100 g</li><li>Ningún edulcorante acabado en «-ol»</li></ul></div>
     <div class="box warn"><h3>Si hay atracones</h3><p>Comer muy poco o saltarse comidas suele provocarlos. Si te pasa a menudo, prioriza comer suficiente y regular antes que perder peso, y cuéntaselo a tu médico o a una psicóloga. Las guías clínicas desaconsejan la dieta FODMAP estricta sin supervisión en ese caso, y se trata bien.</p></div>
     <h2>Mis datos</h2><p><small>Se guardan solo en este móvil.</small></p><div class="row">${[['peso', 'Peso (kg)'], ['altura', 'Altura (cm)'], ['edad', 'Edad'], ['magra', 'Masa magra (kg)'], ['objetivo', 'Peso objetivo (kg)']].map(([k, t]) => `<label>${t}<input id="c-${k}" data-c="${k}" inputmode="decimal" value="${esc(c[k] || '')}"></label>`).join('')}</div><p style="margin-top:14px"><button data-a="calc">Calcular</button></p>${r}
     <label class="chk"><input type="checkbox" id="kcal" data-a="kcal" ${S.kcal ? 'checked' : ''}><span style="text-decoration:none;opacity:1">Mostrar calorías en la app<small>Apagado por defecto: verás proteína e hidratos.</small></span></label></div>`;
   },
-  recetas() {
-    const a = alta(tipo), tp = a ? 'alta' : 'baja', secs = Object.entries(B.SEC).filter(([, v]) => v[0] === tp), nq = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  listado(libre) {
+    const a = alta(tipo), tp = a ? 'alta' : 'baja', secs = Object.entries(B.SEC).filter(([k, v]) => v[0] === tp && (k[0] === 'N') === libre), nq = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const ok = r => (!q || nq(r.n + ' ' + r.ing.map(x => B.ING[x.k].n).join(' ')).includes(nq(q))) && (sec !== 'fav' || S.fav.includes(r.id));
-    const vis = secs.filter(([s]) => !sec || sec === 'fav' || s.slice(1) === sec).map(([s, v]) => [v[1], B.REC.filter(r => r.s === s && ok(r))]).filter(x => x[1].length);
-    return head('Recetas', '170 recetas para una ración.') + tabs(DIE, 'recetas') + `<div class="pad"><div class="row" style="margin:12px 0"><button data-tipo="0" class="${a ? 'sec' : ''}" aria-pressed="${!a}">Bajas en hidratos</button><button data-tipo="2" class="${a ? '' : 'sec'}" aria-pressed="${a}">Altas en hidratos</button></div><input id="q" type="search" placeholder="Busca una receta o un ingrediente" aria-label="Buscar" value="${esc(q)}"></div>
-    <div class="tabs">${[['', 'Todas'], ['D', 'Dulces'], ['S', 'Salados'], ['C', 'Comidas'], ['N', 'Cenas'], ['X', 'Antojos'], ['fav', 'Favoritas']].filter(x => !(a && x[0] === 'X')).map(([k, t]) => `<button data-sec="${k}" aria-pressed="${sec === k}">${t}</button>`).join('')}</div>
+    const vis = secs.filter(([s]) => !sec || sec === 'fav' || s.slice(-1) === sec).map(([s, v]) => [v[1], B.REC.filter(r => r.s === s && ok(r))]).filter(x => x[1].length);
+    return head(libre ? 'Recetas <i>normales</i>' : 'Bajas en <i>FODMAP</i>', libre ? 'Llevan gluten, lactosa, ajo, cebolla o legumbres. Si tienes síntomas o estás en la ronda, usa las bajas en FODMAP.' : 'Siguen la pauta de tu nutricionista.', ['recetas', 'Recetas']) + `<div class="pad"><div class="seg"><button data-tipo="0" class="${a ? 'sec' : ''}" aria-pressed="${!a}">Bajas en hidratos</button><button data-tipo="2" class="${a ? '' : 'sec'}" aria-pressed="${a}">Altas en hidratos</button></div><input id="q" type="search" placeholder="Busca una receta o un ingrediente" aria-label="Buscar" value="${esc(q)}"></div>
+    <div class="tabs">${[['', 'Todas'], ['D', 'Desayunos dulces'], ['S', 'Desayunos salados'], ['C', 'Comidas'], ['N', 'Cenas'], ['X', 'Snacks'], ['fav', 'Favoritas']].filter(x => !(a && x[0] === 'X')).map(([k, t]) => `<button data-sec="${k}" aria-pressed="${sec === k}">${t}</button>`).join('')}</div>
     <div class="pad" id="res">${vis.map(([t, l]) => `<h2>${t} <small>${l.length}</small></h2><div class="grid">${l.map(r => `<a class="card" href="#receta-${r.id}">${pic(r)}<b>${esc(r.n)}</b><small>${hechos(r)}</small></a>`).join('')}</div>`).join('') || '<p style="margin-top:20px">No hay recetas con ese filtro.</p>'}</div>`;
   },
   receta(id) {
-    const r = B.R[id]; if (!r) return V.recetas(); const [t, s] = B.SEC[r.s];
-    return `${pic(r, 'hero').replace('loading="lazy" ', '')}<div class="pad"><p style="margin:10px 0 0"><button class="link" data-a="volver">‹ Volver</button></p><h1>${esc(r.n)}</h1><p style="margin:10px 0">${tag(t === 'alta')} <small>${s}</small></p>
-    <div class="facts"><span>${r.min} min</span><span>${r.p} g proteína</span><span>${r.c} g hidratos</span>${S.kcal ? `<span>${r.kc} kcal</span>` : ''}</div>
-    <button class="sec" data-fav="${id}" aria-pressed="${S.fav.includes(id)}">${S.fav.includes(id) ? 'Quitar de favoritas' : 'Guardar en favoritas'}</button>
-    <h2>Ingredientes para 1 persona</h2><ul class="ings">${r.ing.map(x => `<li><span>${B.ING[x.k].n}</span><span>${cant(x.k, x.q)}</span></li>`).join('')}</ul>
+    const r = B.R[id]; if (!r) return V.recetas(); const [t, s] = B.SEC[r.s], libre = r.s[0] === 'N';
+    const top = r.ing.filter(x => !['Especias y hierbas'].includes(B.ING[x.k].cat) && !['aove', 'caldo'].includes(x.k)).slice(0, 4).map(x => B.ING[x.k].n.replace(/ \(.*|,.*| sin .*| cocid.*| de bote.*| 100 %.*| de oveja.*| pelad.*/g, '').toLowerCase());
+    const lleva = Object.entries({ G: 'gluten', L: 'lactosa', O: 'ajo, cebolla o puerro', P: 'legumbre', M: 'otros alimentos altos en FODMAP' }).filter(([f]) => r.ing.some(x => B.ING[x.k].f.includes(f))).map(x => x[1]);
+    return `<div class="pad"><button class="link" data-a="volver" style="margin-top:calc(8px + env(safe-area-inset-top,0px));text-decoration:none">‹ Volver</button></div>
+    <div class="poster"><small>${s} · ${t === 'alta' ? 'altas' : 'bajas'} en hidratos</small><h1>${titulo(r.n)}</h1>${pic(r, 'hero').replace('loading="lazy" ', '')}<p class="con">${esc(top.join(' · '))}</p>
+    <div class="facts"><span><b>${r.min}</b>minutos</span><span><b>${r.p} g</b>proteína</span><span><b>${r.c} g</b>hidratos</span>${S.kcal ? `<span><b>${r.kc}</b>kcal</span>` : ''}</div></div>
+    <div class="pad"><button class="sec" style="width:100%" data-fav="${id}" aria-pressed="${S.fav.includes(id)}">${S.fav.includes(id) ? 'Quitar de favoritas' : 'Guardar en favoritas'}</button>
+    ${libre && lleva.length ? `<p style="margin:18px 0 0"><b>Contiene:</b> ${lleva.join('; ')}.</p>` : ''}
+    <h2>Ingredientes <i>para una persona</i></h2><ul class="ings">${r.ing.map(x => `<li><span>${B.ING[x.k].n}</span><span>${cant(x.k, x.q)}</span></li>`).join('')}</ul>
     <h2>Preparación</h2><ol class="pasos">${r.pasos.map(p => `<li><span>${esc(p)}</span></li>`).join('')}</ol><p><small>Pesos en crudo. Valores aproximados. La imagen es orientativa.</small></p></div>`;
   },
   menus() {
@@ -137,17 +170,16 @@ const V = {
   }
 };
 /* ---------- Navegación ---------- */
-const ICO = { hoy: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', suplementos: 'M8 3h8v4H8zM6 7h12v14H6zM9 14h6M12 11v6', recetas: 'M6 3v8M3 3v5a3 3 0 006 0V3M6 11v10M17 3c-3 1-4 5-4 9h4v9V3z', menus: 'M4 5h16v16H4zM4 10h16M8 3v4M16 3v4', compra: 'M3 4h3l2 11h10l2-8H7M9 20h.01M17 20h.01' };
-const NAV = [['hoy', 'Hoy'], ['suplementos', 'Suplem.'], ['recetas', 'Recetas'], ['menus', 'Menús'], ['compra', 'Compra']], GR = { registro: 'suplementos', receta: 'recetas', dieta: 'recetas', alimentos: 'recetas', menu: 'menus' };
+const NAV = [['inicio', 'Inicio'], ['hoy', 'Hoy'], ['nutricion', 'Nutrición'], ['deporte', 'Deporte'], ['rutinas', 'Rutinas']], GR = Object.fromEntries('suplementos registro recetas fodmap normales receta dieta alimentos menus menu compra'.split(' ').map(k => [k, 'nutricion']));
 let prev = '';
 const pinta = () => {
-  const h = location.hash.slice(1) || 'hoy', m = h.match(/^(receta|menu)-(.+)$/), v = m ? m[1] : V[h] ? h : 'hoy', y = scrollY;
+  const h = location.hash.slice(1) || 'inicio', m = h.match(/^(receta|menu)-(.+)$/), v = m ? m[1] : V[h] && h !== 'listado' ? h : 'inicio', y = scrollY;
   app.innerHTML = V[v](m && m[2]);
-  $('#nav').innerHTML = NAV.map(([k, t]) => `<a href="#${k}" ${(GR[v] || v) === k ? 'aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>${t}</a>`).join('');
+  $('#nav').innerHTML = NAV.map(([k, t]) => `<a href="#${k}" ${(GR[v] || v) === k ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   scrollTo(0, h === prev ? y : 0); prev = h;
 };
 const pos = {}; let old = location.hash;
-addEventListener('hashchange', () => { pos[old] = lastY; old = location.hash; if (!old.startsWith('#receta-')) q = old === '#recetas' ? q : ''; pinta(); if (volviendo) scrollTo(0, pos[old] || 0); volviendo = false; });
+addEventListener('hashchange', () => { pos[old] = lastY; old = location.hash; if (!old.startsWith('#receta-')) q = /^#(fodmap|normales)$/.test(old) ? q : ''; pinta(); if (volviendo) scrollTo(0, pos[old] || 0); volviendo = false; });
 let lastY = 0, volviendo = false; addEventListener('scroll', () => { if (location.hash === old) lastY = scrollY; }, { passive: true });
 addEventListener('popstate', () => { volviendo = pos[location.hash] != null && old.startsWith('#receta-'); });
 const re = () => { save(); pinta(); };
@@ -187,7 +219,7 @@ app.addEventListener('change', e => {
 app.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.c) { S.cuerpo[t.dataset.c] = t.value; save(); }
-  if (t.id === 'q') { q = t.value; const x = document.createElement('div'); x.innerHTML = V.recetas(); $('#res').replaceWith(x.querySelector('#res')); }
+  if (t.id === 'q') { q = t.value; const x = document.createElement('div'); x.innerHTML = V[location.hash.slice(1)](); $('#res').replaceWith(x.querySelector('#res')); }
 });
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'en') app.querySelector('[data-a=extra]').click(); });
 let dia = hoy(); document.addEventListener('visibilitychange', () => { if (!document.hidden && hoy() !== dia) { dia = sel = hoy(); pinta(); } });
