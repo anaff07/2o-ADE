@@ -77,3 +77,17 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .link{background:none;border:0;color:var(--ink);padding:0;text-decoration:underline;text-underline-offset:3px;min-height:44px;font-weight:400}
 .cover{position:relative;height:min(68vh,560px);display:flex;align-items:flex-end;padding:22px 20px;color:var(--paper);background:var(--ink)}
 .cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.cover::after{content:"";position:absolute;inset:0;background:linear-gradient(#17141200 40%,#171412b3)}.cover h1{position:relative;z-index:1;font-size:100px}
+
+/* Deporte */
+.corch{font:600 1em/1 "Instrument Sans",system-ui,sans-serif;letter-spacing:-.01em;white-space:nowrap}
+.tile .t .corch{font-size:24px}.tile.ancho .t .corch{font-size:38px}
+.cover.dep{height:min(74vh,640px);align-items:center;justify-content:center}.cover.dep::after{background:#17141240}.cover.dep h1{font-size:clamp(40px,12vw,64px)}
+.cover.baja{height:min(46vh,400px)}.cover.baja:not(.dep) h1{font-size:72px}.cover.baja img{object-position:50% 30%}.cover.baja.dep h1{font-size:clamp(34px,10vw,54px)}
+.ej{padding:22px 0 8px;border-bottom:1px solid var(--line)}.ej .chk,.ej details{border:0}.ej .chk{padding:14px 0 4px}.ej .chk b{display:block;font:400 25px/1.05 var(--serif)}.ej .chk em{font-weight:600;color:var(--ink);max-width:42%}.ej .chk:has(:checked)>span,.ej .chk:has(:checked)>em{text-decoration:none}
+.ej summary{font:400 15px "Instrument Sans",system-ui,sans-serif;color:var(--mut);justify-content:flex-start;gap:8px;min-height:44px;padding-left:40px}.ej details>:not(summary){margin-left:40px}
+.como{padding-left:20px;margin:0 0 12px}.como li{margin:0 0 6px}.kg{display:grid;margin-bottom:14px;color:var(--mut)}
+.sil{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-end;gap:14px 10px}.sil figure{margin:0;max-width:100%;flex:0 1 auto}.sil svg{display:block;width:100%;height:auto;overflow:visible}.sil figcaption{text-align:center;font-size:14px;color:var(--mut);margin-top:6px}
+.sil path{fill:var(--ink)}.sil .g{fill:#bab0a2}.sil .e{fill:none;stroke:#bab0a2;stroke-linecap:round;stroke-linejoin:round}
+.corch{text-transform:uppercase}.tile .t .corch{font-size:22px}.cover.dep h1{font-size:clamp(36px,11vw,60px)}
+a.tile.medio[href^="#entreno"]::after{background:#171412a6}
+.cover.baja.dep::after{background:#17141280}.ej~h2 small,h2[id^=b] small{font-size:20px}

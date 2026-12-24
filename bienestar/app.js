@@ -2,7 +2,7 @@
 const $ = s => document.querySelector(s), app = $('#app'), KEY = 'bienestar-v1';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 /* ---------- Estado: solo en este dispositivo ---------- */
-let S = { menu: 0, pers: 1, kcal: false, compra: {}, extra: [], plan: null, ini: null, check: [], toma: {}, sint: {}, propios: [], off: [], cuerpo: {}, fav: [] };
+let S = { menu: 0, pers: 1, kcal: false, compra: {}, extra: [], plan: null, ini: null, check: [], toma: {}, sint: {}, propios: [], off: [], cuerpo: {}, fav: [], ent: {}, kg: {}, ses: [] };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
 /* ---------- Fechas locales ---------- */
@@ -31,6 +31,11 @@ const head = (t, p, back) => `<header class="head">${back ? `<a class="back" hre
 const titulo = n => { const i = n.search(/ (con|de|del|en|al|a la|y) /); return i < 0 ? esc(n) : `${esc(n.slice(0, i))} <i>${esc(n.slice(i + 1))}</i>`; };
 const foto = k => `sec/${k}.webp`;
 const tile = (h, f, t, s, c = '') => `<a class="tile ${c}" href="#${h}">${f ? `<img src="${foto(f)}" alt="" width="512" height="640">` : ''}<span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</a>`;
+/* Etiqueta entre corchetes de las portadas de deporte */
+const corch = t => `<span class="corch">[ ${t} ]</span>`;
+const sil = id => { const s = B.SIL[id], e = 1.12; return `<div class="sil" role="img" aria-label="Ilustración: ${B.EJ[id].n}">${s.f.map(([x, d], i) => `<figure style="width:${s.w * e}px"><svg viewBox="${x} ${2 - s.h} ${s.w} ${s.h}">${d}</svg>${s.f.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('')}</div>`; };
+const ejs = i => B.DEP[i].b.flatMap(b => b[3].map(e => e[0])), entHoy = i => (S.ent[hoy()] || {})[i] || {}, nEj = i => ejs(i).filter(k => entHoy(i)[k]).length;
+const semana = () => { const l = add(hoy(), -dow(hoy())); return S.ses.filter(x => x[0] >= l && x[0] <= add(l, 6)); };
 const cover = (f, t) => `<header class="cover"><img src="${foto(f)}" alt="" width="512" height="640"><h1>${t}</h1></header>`;
 const tag = a => `<span class="tag ${a ? 'alta' : ''}">${a ? 'Alto en hidratos' : 'Bajo en hidratos'}</span>`;
 const tabs = (l, cur) => `<div class="tabs">${l.map(([h, t]) => `<a href="#${h}"${h === cur ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</div>`;
@@ -55,7 +60,7 @@ const V = {
     return `<header class="marca"><h1>Mi <i>bienestar</i></h1><small>${new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' })}</small></header><div class="mos">
     ${tile('nutricion', 'nutricion', 'Nutrición', 'Recetas, menús y suplementos', 'ancho')}
     ${tile('hoy', '', NOM[i], (i > 4 ? 'Ideas para el fin de semana' : esc(B.R[m.d[i][1]].n)) + '<br><br>' + (a ? 'Día alto en hidratos' : 'Día bajo en hidratos'), 'papel')}
-    ${tile('deporte', 'deporte', 'Deporte', '', 'medio')}
+    ${tile('deporte', 'deporte', corch('Deporte'), '', 'medio')}
     ${tile('rutinas', 'rutinas', 'Rutinas', '', 'medio')}
     ${tile('registro', '', S.plan && t ? `${h} <i>de</i> ${t}` : 'Registro', S.plan && t ? 'Tomas de suplementos hechas hoy' : 'Marca tus suplementos y cómo te sientes', 'papel')}
     ${tile('recetas', 'recetas', 'Recetas', '', 'arriba')}${tile('compra', 'compra', 'Compra', '', '')}</div>`;
@@ -73,7 +78,44 @@ const V = {
   },
   fodmap() { return V.listado(false); },
   normales() { return V.listado(true); },
-  deporte() { return cover('correr', 'Deporte') + '<div class="pad"><h2>En preparación</h2><p>Este apartado está vacío hasta definir qué quieres entrenar y registrar.</p></div>'; },
+  deporte() {
+    const w = semana();
+    return `<header class="cover dep"><img src="${foto('deporte')}" alt="" width="900" height="1140"><h1>${corch('Deporte')}</h1></header>
+    <div class="pad"><h2>Tres días <i>por semana</i></h2><p>Unas dos horas cada uno: fuerza con poco peso, pilates y cardio, trabajando el cuerpo entero.</p><p><b>${w.length ? `Esta semana llevas ${w.length} de 3.` : 'Esta semana aún no has entrenado.'}</b></p></div>
+    <div class="mos">${B.DEP.map((x, i) => `<a class="tile medio ${i ? '' : 'ancho'}" href="#entreno-${i + 1}"><img src="${foto('dia' + (i + 1))}" alt="" width="900" height="1000"><span class="t">${corch(x.n)}</span><span class="s">${x.dia}${w.some(y => y[1] === i) ? ' · hecho' : ''}<br>${x.s}</span></a>`).join('')}
+    ${tile('cuando', '', 'Cuándo <i>entrenar</i>', 'Mejor hora, ayunas y qué comer', 'papel')}<a class="tile medio" href="#cuando"><img src="${foto('cuando')}" alt="" width="900" height="857"></a>
+    <a class="tile medio" href="#progreso"><img style="object-position:35% 100%" src="${foto('progreso')}" alt="" width="900" height="643"></a>${tile('progreso', '', 'Cómo <i>avanzar</i>', 'Qué peso coger y cómo medir tus resultados', 'papel')}</div>`;
+  },
+  entreno(n) {
+    const i = n - 1, x = B.DEP[i]; if (!x) return V.deporte(); const t = ejs(i).length, h = nEj(i), ya = S.ses.some(y => y[0] === hoy() && y[1] === i);
+    return `<header class="cover dep baja"><img src="${foto('dia' + n)}" alt="" width="900" height="1000"><h1>${corch(x.n)}</h1></header><div class="pad"><a class="back" href="#deporte" style="margin:8px 0 0">‹ Deporte</a><h2 style="margin-top:6px">${x.dia}</h2><p>${x.s}. En total, 1 h 55 min.</p></div>
+    <div class="tabs">${x.b.map((b, j) => `<button data-ir="b${j}">${b[0]}</button>`).join('')}</div><div class="pad">
+    ${x.b.map(([tt, m, nota, l], j) => `<h2 id="b${j}">${tt} <small>${m} min</small></h2>${nota ? `<p>${nota}</p>` : ''}${l.map(([k, r]) => { const e = B.EJ[k]; return `<article class="ej">${sil(k)}<label class="chk"><input type="checkbox" id="ej-${k}" data-ej="${k}" data-dia="${i}" ${entHoy(i)[k] ? 'checked' : ''}><span><b>${e.n}</b><small>${e.m}</small></span><em>${r}</em></label>
+      <details><summary>Cómo se hace</summary><ol class="como">${e.c.map(c => `<li>${c}</li>`).join('')}</ol><p><b>Evita:</b> ${e.o[0].toLowerCase() + e.o.slice(1)}</p>${e.kg ? `<label class="kg">Mi peso (para empezar: ${e.kg})<input id="kg-${k}" data-kg="${k}" value="${esc(S.kg[k] || '')}" placeholder="Anota el que uses"></label>` : ''}</details></article>`; }).join('')}`).join('')}
+    <div class="bar" style="margin-top:40px"><i id="ebar" style="width:${h / t * 100}%"></i></div><p id="etx"><b>${h} de ${t}</b> ejercicios hechos hoy</p>
+    <button data-fin="${i}" style="width:100%" class="${ya ? 'sec' : ''}">${ya ? 'Sesión guardada. Deshacer' : 'Terminar sesión'}</button></div>`;
+  },
+  cuando() {
+    return head('Cuándo <i>entrenar</i>', 'La mejor hora es la que puedas repetir cada semana.', ['deporte', 'Deporte']) + `<div class="pad">
+    <h2>La hora</h2><p>Si puedes elegir, entrena <b>por la tarde, entre las 17:00 y las 20:00</b>. Se suele tener algo más de fuerza que por la mañana y ya habrás hecho dos comidas. A largo plazo el músculo que ganas es el mismo a cualquier hora. Acaba al menos dos horas antes de acostarte.</p>
+    <table><tr><th>Lunes</th><td>Día 1. Aprovecha los hidratos del domingo</td></tr><tr><th>Miércoles</th><td>Día 2, día alto en hidratos</td></tr><tr><th>Sábado</th><td>Día 3, día alto en hidratos</td></tr></table><p style="margin-top:12px">Si cambias los días, deja al menos uno de descanso entre sesiones y come más hidratos el día que entrenes.</p>
+    <div class="box warn"><h3>¿En ayunas?</h3><p>No te lo recomiendo. Es verdad que durante esa hora quemas más grasa, pero el cuerpo lo compensa el resto del día: en los estudios, quienes entrenan en ayunas y quienes desayunan antes acaban perdiendo lo mismo.</p><p>Además, son dos horas con fuerza. Sin comer rindes menos, puedes marearte y llegas con un hambre que favorece los atracones.</p></div>
+    <h2>Qué comer</h2><table><tr><th>2-3 h antes</th><td>Una comida normal con proteína e hidratos: arroz con pollo, patata con merluza</td></tr><tr><th>45-60 min antes</th><td>Si han pasado más de 3 horas: tortitas de arroz o maíz con crema de cacahuete, o yogur sin lactosa con arándanos</td></tr><tr><th>Durante</th><td>Medio litro de agua o algo más, a sorbos</td></tr><tr><th>Después</th><td>En las 2 horas siguientes, 25-30 g de proteína e hidratos. Vale tu cena</td></tr></table>
+    <p style="margin-top:12px"><b>Si solo puedes entrenar temprano,</b> toma el snack 30-45 minutos antes y desayuna completo al terminar.</p>
+    <h2>Come más los días de entreno</h2><p>Dos horas gastan bastante. El lunes, que es día bajo, añade el snack de antes y una ración de arroz o patata después. Comer de menos frena el músculo y dispara el hambre.</p>
+    <h2>En los días de la regla</h2><p>Si estás cansada, quita una serie de cada ejercicio y cambia el cardio por una caminata. No pierdes nada.</p>
+    <div class="box warn"><h3>Para y consulta</h3><ul><li>Se te retrasa o desaparece la regla</li><li>Mareos, palpitaciones o dolor en el pecho</li><li>Cansancio que no se va, lesiones repetidas o mucho frío</li><li>Entrenas para compensar lo que has comido</li></ul></div>
+    <p><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4242477/">Ayunas en mujeres jóvenes (2014)</a> · <a href="https://www.mdpi.com/2411-5142/2/4/43/html">Revisión sobre ayunas (2017)</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10198889/">Hora del día (2023)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37752011/">Falta de energía en el deporte, COI (2023)</a></small></p></div>`;
+  },
+  progreso() {
+    return `<header class="cover baja"><img src="${foto('risa')}" alt="" width="900" height="1000"><h1>Cómo <i>avanzar</i></h1></header><div class="pad"><a class="back" href="#deporte" style="margin:8px 0 0">‹ Deporte</a>
+    <h2 style="margin-top:6px">Qué peso coger</h2><p>Poco peso y muchas repeticiones funciona, <b>siempre que las 2 o 3 últimas cuesten de verdad</b>. Si podrías hacer cinco más, es demasiado ligero y el músculo apenas cambia.</p><p>Cuando completes todas las repeticiones dos sesiones seguidas con buena técnica, sube 1 o 2 kg, o la siguiente placa.</p>
+    <h2>¿Me pondré musculada?</h2><p>No por accidente. En mujeres el músculo crece despacio, y un cuerpo muy musculado exige años de entrenar y comer para eso. Lo que llamamos «tonificada» es justo esto: algo más de músculo y algo menos de grasa.</p>
+    <h2>Las primeras semanas</h2><table><tr><th>Semanas 1-2</th><td>2 series por ejercicio y 15 min de cardio. Unos 80 minutos</td></tr><tr><th>Semanas 3-4</th><td>La sesión completa, con los pesos de inicio</td></tr><tr><th>Semanas 5-8</th><td>Sube peso poco a poco</td></tr><tr><th>Cada 8 semanas</th><td>Una semana suave, con la mitad de series</td></tr></table>
+    <h2>Cómo medirlo</h2><p>La báscula engaña cuando ganas músculo y pierdes grasa a la vez. Mira mejor esto, una vez al mes:</p><div class="box"><ul><li>Los kilos que levantas en cada ejercicio</li><li>El contorno de cintura y cadera</li><li>Cómo te queda la misma ropa</li><li>Tu energía, tu sueño y que la regla siga regular</li></ul></div><p>Los primeros cambios se notan en la fuerza, a las 3 o 4 semanas. En el cuerpo, a partir de 8 o 12.</p>
+    <p>Las fotos de esta sección están para animarte, no para compararte: cada cuerpo tiene su estructura.</p>
+    <p><small><a href="https://pubmed.ncbi.nlm.nih.gov/28834797/">Poco peso frente a mucho peso (2017)</a></small></p></div>`;
+  },
   rutinas() { return cover('rutinas', 'Rutinas') + '<div class="pad"><h2>En preparación</h2><p>Aquí irán tus rutinas de salud.</p></div>'; },
   hoy() {
     const i = dow(hoy()), m = B.MENUS[S.menu], a = alta(i), [h, t] = hechas(hoy()), lx = B.REC.filter(r => r.s === 'LX'), f = new Date().toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
@@ -81,6 +123,7 @@ const V = {
     return head('Hoy', f[0].toUpperCase() + f.slice(1)) + `<div class="pad">
     <h2>Qué como hoy</h2><p>${tag(a)} <small>${finde ? 'Sugerencias para el fin de semana' : 'Menú ' + esc(m.n)}</small></p>
     ${(finde || m.d[i]).map((id, j) => meal(id, COM[j])).join('')}
+    ${B.DEP.map((x, k) => x.d === i ? `<h2>Entreno de hoy</h2><div class="box"><h3>${x.n}</h3><p>${x.s}</p><a class="btn" href="#entreno-${k + 1}">${nEj(k) ? `Seguir: ${nEj(k)} de ${ejs(k).length}` : 'Empezar'}</a></div>` : '').join('')}
     <h2>Suplementos</h2>${S.plan ? `<div class="box"><h3>${t ? `${h} de ${t} tomas hechas` : fase(hoy()).n < 1 ? 'Tu plan aún no ha empezado' : 'Plan terminado'}</h3><div class="bar"><i style="width:${t ? h / t * 100 : 0}%"></i></div><a class="btn" href="#registro">Abrir registro</a></div>` : `<div class="box"><p>Aún no has elegido un plan.</p><a class="btn" href="#registro">Elegir plan</a></div>`}
     <h2>Tengo un antojo</h2><p>En los días antes de la regla el hambre sube de verdad. Come algo con calma, sin compensar después.</p>
     ${[0, 1, 2].map(j => meal(lx[(antojo * 3 + j + i * 2) % lx.length].id, 'Snack bajo en hidratos')).join('')}
@@ -170,10 +213,10 @@ const V = {
   }
 };
 /* ---------- Navegación ---------- */
-const NAV = [['inicio', 'Inicio'], ['hoy', 'Hoy'], ['nutricion', 'Nutrición'], ['deporte', 'Deporte'], ['rutinas', 'Rutinas']], GR = Object.fromEntries('suplementos registro recetas fodmap normales receta dieta alimentos menus menu compra'.split(' ').map(k => [k, 'nutricion']));
+const NAV = [['inicio', 'Inicio'], ['hoy', 'Hoy'], ['nutricion', 'Nutrición'], ['deporte', 'Deporte'], ['rutinas', 'Rutinas']], GR = Object.fromEntries('suplementos registro recetas fodmap normales receta dieta alimentos menus menu compra'.split(' ').map(k => [k, 'nutricion']).concat(['entreno', 'cuando', 'progreso'].map(k => [k, 'deporte'])));
 let prev = '';
 const pinta = () => {
-  const h = location.hash.slice(1) || 'inicio', m = h.match(/^(receta|menu)-(.+)$/), v = m ? m[1] : V[h] && h !== 'listado' ? h : 'inicio', y = scrollY;
+  const h = location.hash.slice(1) || 'inicio', m = h.match(/^(receta|menu|entreno)-(.+)$/), v = m ? m[1] : V[h] && h !== 'listado' ? h : 'inicio', y = scrollY;
   app.innerHTML = V[v](m && m[2]);
   $('#nav').innerHTML = NAV.map(([k, t]) => `<a href="#${k}" ${(GR[v] || v) === k ? 'aria-current="page"' : ''}>${t}</a>`).join('');
   scrollTo(0, h === prev ? y : 0); prev = h;
@@ -192,6 +235,8 @@ app.addEventListener('click', e => {
   else if (d.sec != null) { sec = d.sec; pinta(); }
   else if (d.menu) { S.menu = +d.menu; re(); }
   else if (d.fav) { S.fav = S.fav.includes(d.fav) ? S.fav.filter(x => x !== d.fav) : [...S.fav, d.fav]; re(); }
+  else if (d.ir) document.getElementById(d.ir).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth' });
+  else if (d.fin) { const i = +d.fin, ya = S.ses.findIndex(y => y[0] === hoy() && y[1] === i); if (ya < 0) S.ses.push([hoy(), i]); else S.ses.splice(ya, 1); re(); }
   else if (d.del) { e.preventDefault(); S.extra.splice(d.del, 1); re(); }
   else ({
     antojo() { antojo++; pinta(); }, volver() { history.length > 1 ? history.back() : location.hash = 'recetas'; },
@@ -204,6 +249,7 @@ app.addEventListener('click', e => {
 app.addEventListener('change', e => {
   const t = e.target, d = t.dataset;
   if (d.ck) S.check = t.checked ? [...S.check, +d.ck] : S.check.filter(x => x !== +d.ck);
+  else if (d.ej) { const i = +d.dia, o = (S.ent[hoy()] ||= {})[i] ||= {}; o[d.ej] = t.checked; save(); const h = nEj(i), n = ejs(i).length; $('#ebar').style.width = h / n * 100 + '%'; $('#etx').innerHTML = `<b>${h} de ${n}</b> ejercicios hechos hoy`; return; }
   else if (d.t) (S.toma[sel] ||= {})[d.t] = t.checked;
   else if (d.on) S.off = t.checked ? S.off.filter(x => x !== d.on) : [...S.off, d.on];
   else if (d.k) (S.compra[S.menu] ||= {})[d.k] = t.checked;
@@ -219,6 +265,7 @@ app.addEventListener('change', e => {
 app.addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.c) { S.cuerpo[t.dataset.c] = t.value; save(); }
+  if (t.dataset.kg) { S.kg[t.dataset.kg] = t.value; save(); }
   if (t.id === 'q') { q = t.value; const x = document.createElement('div'); x.innerHTML = V[location.hash.slice(1)](); $('#res').replaceWith(x.querySelector('#res')); }
 });
 app.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'en') app.querySelector('[data-a=extra]').click(); });
