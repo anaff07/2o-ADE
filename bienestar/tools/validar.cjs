@@ -8,8 +8,10 @@ const CH = { LD: [0, 25], LS: [0, 15], LC: [0, 25], LN: [0, 22], LX: [0, 15], HD
 const KC = { LD: [300, 500], LS: [300, 500], LC: [480, 720], LN: [280, 430], LX: [90, 260], HD: [330, 560], HS: [330, 560], HC: [550, 780], HN: [320, 480] };
 const PR = { LC: 30, LN: 18, HC: 20, HN: 9 };
 for (const t of [N, CH, KC, PR]) for (const k of Object.keys(t)) t['N' + k] = t[k];
+Object.assign(N, { LC: 31, HC: 31, HN: 32, NLD: 12, NLS: 7, NLC: 34, NLN: 33, NLX: 23, NHC: 35, NHN: 33 });
 for (const s in N) { const n = B.REC.filter(r => r.s === s).length; if (n !== N[s]) err.push(`${s}: ${n} recetas, deben ser ${N[s]}`); }
 const names = {};
+for (const k of ['atun', 'aceituna']) if (B.ING[k]) err.push('ingrediente retirado: ' + k);
 for (const r of B.REC) {
   const e = m => err.push(`${r.id} ${r.n}: ${m} [${r.kc} kcal P${r.p} C${r.c}]`);
   if (names[r.n]) e('nombre repetido'); names[r.n] = 1;

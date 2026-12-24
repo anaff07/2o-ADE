@@ -30,7 +30,9 @@ const head = (t, p, back) => `<header class="head">${back ? `<a class="back" hre
 /* Título en dos tonos: lo que va tras la preposición, en cursiva */
 const titulo = n => { const i = n.search(/ (con|de|del|en|al|a la|y) /); return i < 0 ? esc(n) : `${esc(n.slice(0, i))} <i>${esc(n.slice(i + 1))}</i>`; };
 const foto = k => `sec/${k}.webp`;
-const tile = (h, f, t, s, c = '') => `<a class="tile ${c}" href="#${h}">${f ? `<img src="${foto(f)}" alt="" width="512" height="640">` : ''}<span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</a>`;
+/* Portadas que ya llevan el título dibujado en la foto */
+const C = window.CUBIERTAS || {}, port = (f, t) => C[f] ? `<header class="port ${f}"><img src="${foto(f)}" alt="" width="864" height="1080"><h1 class="vh">${t}</h1></header>` : cover(f, t);
+const tile = (h, f, t, s, c = '') => C[f] ? `<a class="tile lisa ${c}" href="#${h}"><img src="${foto(f)}" alt="${t}" width="864" height="1080"></a>` : `<a class="tile ${c}" href="#${h}">${f ? `<img src="${foto(f)}" alt="" width="512" height="640">` : ''}<span class="t">${t}</span>${s ? `<span class="s">${s}</span>` : ''}</a>`;
 /* Etiqueta entre corchetes de las portadas de deporte */
 const corch = t => `<span class="corch">[ ${t} ]</span>`;
 const sil = id => { const s = B.SIL[id], e = 1.12; return `<div class="sil" role="img" aria-label="Ilustración: ${B.EJ[id].n}">${s.f.map(([x, d], i) => `<figure style="width:${s.w * e}px"><svg viewBox="${x} ${2 - s.h} ${s.w} ${s.h}">${d}</svg>${s.f.length > 1 ? `<figcaption>${i + 1}</figcaption>` : ''}</figure>`).join('')}</div>`; };
@@ -74,14 +76,14 @@ const V = {
   },
   recetas() {
     const n = f => B.REC.filter(r => (r.s[0] === 'N') === f).length;
-    return head('Recetas') + tabs(DIE, 'recetas') + `<div class="mos">${tile('fodmap', 'fodmap', 'Bajas en <i>FODMAP</i>', n(false) + ' recetas con la pauta de tu nutricionista', 'ancho')}${tile('normales', 'normales', 'Normales', n(true) + ' recetas sin restricción de FODMAP', 'ancho')}</div>`;
+    return port('recetas', 'Recetas') + tabs(DIE, 'recetas') + `<div class="mos">${tile('fodmap', 'fodmap', 'Bajas en <i>FODMAP</i>', n(false) + ' recetas con la pauta de tu nutricionista', 'ancho')}${tile('normales', 'normales', 'Normales', n(true) + ' recetas sin restricción de FODMAP', 'ancho')}</div>`;
   },
   fodmap() { return V.listado(false); },
   normales() { return V.listado(true); },
   deporte() {
     const w = semana();
     return `<header class="cover dep"><img src="${foto('deporte')}" alt="" width="900" height="1140"><h1>${corch('Deporte')}</h1></header>
-    <div class="pad"><h2>Tres días <i>por semana</i></h2><p>Unas dos horas cada uno: fuerza con poco peso, pilates y cardio, trabajando el cuerpo entero.</p><p><b>${w.length ? `Esta semana llevas ${w.length} de 3.` : 'Esta semana aún no has entrenado.'}</b></p></div>
+    <div class="pad"><h2>Tres días <i>por semana</i></h2><p>Unas dos horas cada uno, siempre en el mismo orden: calentamiento, abdomen, fuerza por parejas, pilates en esterilla, cardio y estiramientos.</p><p><b>${w.length ? `Esta semana llevas ${w.length} de 3.` : 'Esta semana aún no has entrenado.'}</b></p></div>
     <div class="mos">${B.DEP.map((x, i) => `<a class="tile medio ${i ? '' : 'ancho'}" href="#entreno-${i + 1}"><img src="${foto('dia' + (i + 1))}" alt="" width="900" height="1000"><span class="t">${corch(x.n)}</span><span class="s">${x.dia}${w.some(y => y[1] === i) ? ' · hecho' : ''}<br>${x.s}</span></a>`).join('')}
     ${tile('cuando', '', 'Cuándo <i>entrenar</i>', 'Mejor hora, ayunas y qué comer', 'papel')}<a class="tile medio" href="#cuando"><img src="${foto('cuando')}" alt="" width="900" height="857"></a>
     <a class="tile medio" href="#progreso"><img style="object-position:35% 100%" src="${foto('progreso')}" alt="" width="900" height="643"></a>${tile('progreso', '', 'Cómo <i>avanzar</i>', 'Qué peso coger y cómo medir tus resultados', 'papel')}</div>`;
@@ -90,7 +92,7 @@ const V = {
     const i = n - 1, x = B.DEP[i]; if (!x) return V.deporte(); const col = (window.COLLAGE || [])[i], t = ejs(i).length, h = nEj(i), ya = S.ses.some(y => y[0] === hoy() && y[1] === i);
     return `<header class="cover dep baja ${col ? 'col c' + col.length + ' d' + n : ''}">${(col || ['dia' + n]).map(f => `<img src="${foto(f)}" alt="" width="900" height="1000">`).join('')}<h1>${corch(x.n)}</h1></header><div class="pad"><a class="back" href="#deporte" style="margin:8px 0 0">‹ Deporte</a><h2 style="margin-top:6px">${x.dia}</h2><p>${x.s}. En total, 1 h 55 min.</p></div>
     <div class="tabs">${x.b.map((b, j) => `<button data-ir="b${j}">${b[0]}</button>`).join('')}</div><div class="pad">
-    ${x.b.map(([tt, m, nota, l], j) => `<h2 id="b${j}">${tt} <small>${m} min</small></h2>${nota ? `<p>${nota}</p>` : ''}${l.map(([k, r]) => { const e = B.EJ[k]; return `<article class="ej">${sil(k)}<label class="chk"><input type="checkbox" id="ej-${k}" data-ej="${k}" data-dia="${i}" ${entHoy(i)[k] ? 'checked' : ''}><span><b>${e.n}</b><small>${e.m}</small></span><em>${r}</em></label>
+    ${x.b.map(([tt, m, nota, l, par], j) => `<h2 id="b${j}">${tt} <small>${m} min</small></h2>${nota ? `<p>${nota}</p>` : ''}${l.map(([k, r], q) => { const e = B.EJ[k]; return `${par && q % 2 === 0 ? `<div class="par"><h3>Pareja ${q / 2 + 1}</h3><p>${par[q / 2]}</p></div>` : ''}<article class="ej ${par && q % 2 === 0 ? 'une' : ''}">${sil(k)}<label class="chk"><input type="checkbox" id="ej-${k}" data-ej="${k}" data-dia="${i}" ${entHoy(i)[k] ? 'checked' : ''}><span><b>${par ? `<i>${'AB'[q % 2]}.</i> ` : ''}${e.n}</b><small>${e.m}</small></span><em>${r}</em></label>
       <details><summary>Cómo se hace</summary><ol class="como">${e.c.map(c => `<li>${c}</li>`).join('')}</ol><p><b>Evita:</b> ${e.o[0].toLowerCase() + e.o.slice(1)}</p>${e.kg ? `<label class="kg">Mi peso (para empezar: ${e.kg})<input id="kg-${k}" data-kg="${k}" value="${esc(S.kg[k] || '')}" placeholder="Anota el que uses"></label>` : ''}</details></article>`; }).join('')}`).join('')}
     <div class="bar" style="margin-top:40px"><i id="ebar" style="width:${h / t * 100}%"></i></div><p id="etx"><b>${h} de ${t}</b> ejercicios hechos hoy</p>
     <button data-fin="${i}" style="width:100%" class="${ya ? 'sec' : ''}">${ya ? 'Sesión guardada. Deshacer' : 'Terminar sesión'}</button></div>`;
@@ -103,7 +105,7 @@ const V = {
     <h2>Qué comer</h2><table><tr><th>2-3 h antes</th><td>Una comida normal con proteína e hidratos: arroz con pollo, patata con merluza</td></tr><tr><th>45-60 min antes</th><td>Si han pasado más de 3 horas: tortitas de arroz o maíz con crema de cacahuete, o yogur sin lactosa con arándanos</td></tr><tr><th>Durante</th><td>Medio litro de agua o algo más, a sorbos</td></tr><tr><th>Después</th><td>En las 2 horas siguientes, 25-30 g de proteína e hidratos. Vale tu cena</td></tr></table>
     <p style="margin-top:12px"><b>Si solo puedes entrenar temprano,</b> toma el snack 30-45 minutos antes y desayuna completo al terminar.</p>
     <h2>Come más los días de entreno</h2><p>Dos horas gastan bastante. El lunes, que es día bajo, añade el snack de antes y una ración de arroz o patata después. Comer de menos frena el músculo y dispara el hambre.</p>
-    <h2>En los días de la regla</h2><p>Si estás cansada, quita una serie de cada ejercicio y cambia el cardio por una caminata. No pierdes nada.</p>
+    <h2>En los días de la regla</h2><p>Si estás cansada, quita una ronda de cada bloque y cambia el cardio por una caminata. No pierdes nada.</p>
     <div class="box warn"><h3>Para y consulta</h3><ul><li>Se te retrasa o desaparece la regla</li><li>Mareos, palpitaciones o dolor en el pecho</li><li>Cansancio que no se va, lesiones repetidas o mucho frío</li><li>Entrenas para compensar lo que has comido</li></ul></div>
     <p><small><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4242477/">Ayunas en mujeres jóvenes (2014)</a> · <a href="https://www.mdpi.com/2411-5142/2/4/43/html">Revisión sobre ayunas (2017)</a> · <a href="https://www.ncbi.nlm.nih.gov/pmc/articles/PMC10198889/">Hora del día (2023)</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/37752011/">Falta de energía en el deporte, COI (2023)</a></small></p></div>`;
   },
@@ -111,7 +113,7 @@ const V = {
     return `<header class="cover baja"><img src="${foto('risa')}" alt="" width="900" height="1000"><h1>Cómo <i>avanzar</i></h1></header><div class="pad"><a class="back" href="#deporte" style="margin:8px 0 0">‹ Deporte</a>
     <h2 style="margin-top:6px">Qué peso coger</h2><p>Poco peso y muchas repeticiones funciona, <b>siempre que las 2 o 3 últimas cuesten de verdad</b>. Si podrías hacer cinco más, es demasiado ligero y el músculo apenas cambia.</p><p>Cuando completes todas las repeticiones dos sesiones seguidas con buena técnica, sube 1 o 2 kg, o la siguiente placa.</p>
     <h2>¿Me pondré musculada?</h2><p>No por accidente. En mujeres el músculo crece despacio, y un cuerpo muy musculado exige años de entrenar y comer para eso. Lo que llamamos «tonificada» es justo esto: algo más de músculo y algo menos de grasa.</p>
-    <h2>Las primeras semanas</h2><table><tr><th>Semanas 1-2</th><td>2 series por ejercicio y 15 min de cardio. Unos 80 minutos</td></tr><tr><th>Semanas 3-4</th><td>La sesión completa, con los pesos de inicio</td></tr><tr><th>Semanas 5-8</th><td>Sube peso poco a poco</td></tr><tr><th>Cada 8 semanas</th><td>Una semana suave, con la mitad de series</td></tr></table>
+    <h2>Las primeras semanas</h2><table><tr><th>Semanas 1-2</th><td>2 rondas de cada bloque y 15 min de cardio. Unos 85 minutos</td></tr><tr><th>Semanas 3-4</th><td>La sesión completa, con los pesos de inicio</td></tr><tr><th>Semanas 5-8</th><td>Sube peso poco a poco</td></tr><tr><th>Cada 8 semanas</th><td>Una semana suave, con la mitad de series</td></tr></table>
     <h2>Cómo medirlo</h2><p>La báscula engaña cuando ganas músculo y pierdes grasa a la vez. Mira mejor esto, una vez al mes:</p><div class="box"><ul><li>Los kilos que levantas en cada ejercicio</li><li>El contorno de cintura y cadera</li><li>Cómo te queda la misma ropa</li><li>Tu energía, tu sueño y que la regla siga regular</li></ul></div><p>Los primeros cambios se notan en la fuerza, a las 3 o 4 semanas. En el cuerpo, a partir de 8 o 12.</p>
     <p>Las fotos de esta sección están para animarte, no para compararte: cada cuerpo tiene su estructura.</p>
     <p><small><a href="https://pubmed.ncbi.nlm.nih.gov/28834797/">Poco peso frente a mucho peso (2017)</a></small></p></div>`;
@@ -130,7 +132,7 @@ const V = {
     <p style="margin-top:14px"><button class="sec" data-a="antojo">Ver otras ideas</button></p></div>`;
   },
   suplementos() {
-    return head('Suplementos', 'Ronda herbal de 6 semanas para una recaída de sulfuro, y qué tomar después.') + tabs(SUBS, 'suplementos') + `<div class="pad">
+    return port('suplementos', 'Suplementos') + tabs(SUBS, 'suplementos') + `<div class="pad"><p style="margin-top:18px">Ronda herbal de 6 semanas para una recaída de sulfuro, y qué tomar después.</p>
     <h2>¿Mala digestión o recaída?</h2><div class="box"><ul><li><b>Una comida que sienta mal:</b> vuelve a la dieta base de 5 a 7 días y anota los síntomas. No hace falta ningún antimicrobiano.</li><li><b>Posible recaída:</b> los síntomas siguen tras esos días, sobre todo gas con olor a azufre. Llama a tu médico o nutricionista antes de empezar la ronda.</li></ul></div>
     <h2>Los cuatro elegidos</h2>${B.SUP.map(s => `<div class="box"><small>${s.rol}</small><h3>${s.n}</h3><p>${s.para}</p><table><tr><th>Semanas 1-2</th><td>${s.suave}</td></tr><tr><th>Semanas 3-6</th><td>${s.plena}</td></tr></table><p style="margin-top:12px"><b>Cuidado:</b> ${s.ojo}</p></div>`).join('')}
     <h2>Horario del día</h2>${B.PLANES.ronda.fases.map(f => `<h3>${f.n}, ${f.sem.toLowerCase()}</h3><table style="margin:8px 0 20px">${Object.keys(B.MOM).filter(m => f.t.some(t => t[3] === m)).map(m => `<tr><th>${B.MOM[m]}</th><td>${f.t.filter(t => t[3] === m).map(t => `${t[1]} ${t[2]}`).join('<br>')}</td></tr>`).join('')}</table>`).join('')}
@@ -202,7 +204,7 @@ const V = {
   },
   compra() {
     const l = lista(S.menu), c = S.compra[S.menu] || {}, tot = l.reduce((a, x) => a + x[1].length, 0) + S.extra.length, h = l.reduce((a, x) => a + x[1].filter(y => c[y.k]).length, 0) + S.extra.filter(e => e.ok).length;
-    return head('Lista de la compra', 'Lunes a viernes, sumando todas las recetas del menú.') + tabs(DIE, 'compra') + `<div class="pad"><div class="row" style="margin-top:12px"><label>Menú<select id="smenu">${B.MENUS.map(m => `<option value="${m.i}" ${m.i === S.menu ? 'selected' : ''}>${m.n}</option>`).join('')}</select></label><label>Personas<select id="spers">${[1, 2, 3, 4].map(n => `<option ${n === S.pers ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    return port('compra', 'Compra') + tabs(DIE, 'compra') + `<div class="pad"><p style="margin-top:18px">De lunes a viernes, sumando todas las recetas del menú.</p><div class="row" style="margin-top:12px"><label>Menú<select id="smenu">${B.MENUS.map(m => `<option value="${m.i}" ${m.i === S.menu ? 'selected' : ''}>${m.n}</option>`).join('')}</select></label><label>Personas<select id="spers">${[1, 2, 3, 4].map(n => `<option ${n === S.pers ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
     <div class="bar"><i id="cbar" style="width:${h / tot * 100}%"></i></div><p id="ctx"><b>${h} de ${tot}</b> en el carro</p>
     ${l.map(([n, it]) => `<h2>${n}</h2>${it.map(x => `<label class="chk"><input type="checkbox" id="k-${x.k}" data-k="${x.k}" ${c[x.k] ? 'checked' : ''}><span>${x.n}${x.k === 'caldo' ? '<small>Hiérvelo con huesos de pollo, zanahoria, nabo y laurel</small>' : ''}</span><em>${cant(x.k, x.q, 1)}</em></label>`).join('')}`).join('')}
     <h2>Otras cosas</h2>${S.extra.map((e, i) => `<label class="chk"><input type="checkbox" id="e-${i}" data-e="${i}" ${e.ok ? 'checked' : ''}><span>${esc(e.n)}</span><button class="link" data-del="${i}" aria-label="Borrar ${esc(e.n)}">Borrar</button></label>`).join('')}

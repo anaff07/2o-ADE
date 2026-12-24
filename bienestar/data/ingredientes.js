@@ -73,7 +73,7 @@ pulpo|Pulpo cocido|Pescado||100|18|1.5
 vieira|Vieiras|Pescado||88|17|2.5
 salmon|Salmón|Pescado||200|20|0|A
 ahumado|Salmón ahumado|Pescado||180|22|.5|A
-atun|Atún al natural (lata escurrida)|Pescado||110|25|0|A
+atunf|Atún fresco|Pescado||145|24|0|A
 caballa|Caballa en aceite de oliva (escurrida)|Pescado||200|23|0|A
 sardina|Sardinas en aceite de oliva (escurridas)|Pescado||205|24|0|A
 boqueron|Boquerones limpios|Pescado||130|18|0|A
@@ -123,7 +123,6 @@ caldo|Caldo casero sin ajo ni cebolla|Despensa|ml|8|1|.3
 lechecoco|Leche de coco de lata|Despensa|ml|185|1.8|2.5
 aove|AOVE|Despensa|cda|900|0|0
 aceitecoco|Aceite de coco|Despensa|cda|900|0|0
-aceituna|Aceitunas|Despensa||145|1|1
 alcaparra|Alcaparras|Despensa||25|2.4|2
 nori|Alga nori|Despensa|ud|300|35|10||3
 tamari|Tamari (soja sin trigo)|Despensa|ml|60|10|5
