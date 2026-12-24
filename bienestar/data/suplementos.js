@@ -1,0 +1,23 @@
+/* Planes de suplementos. toma: [momento, dosis] */
+B.MOM = { ayunas: 'En ayunas', desayuno: 'Desayuno', comida: 'Comida', merienda: 'Merienda', cena: 'Cena' };
+B.SUP = [
+  { k: 'berberina', n: 'Berberina', rol: 'Antimicrobiano principal', para: 'Alcaloide vegetal con acción antibacteriana y antifúngica. Es la base de la ronda.', suave: '500 mg al día, en una toma con la comida', plena: '500 mg, 3 veces al día, con desayuno, comida y cena (1.500 mg)', ojo: 'Puede bajar la glucosa y la tensión: tómala siempre con comida, sobre todo en días bajos en hidratos. Altera el metabolismo de muchos medicamentos. No tomar en embarazo ni lactancia. No subas de 1.500 mg aunque tu guía cite hasta 4.500.' },
+  { k: 'oregano', n: 'Aceite de orégano emulsionado', rol: 'Antimicrobiano de apoyo', para: 'Aporta carvacrol y timol. Emulsionado llega mejor al intestino delgado.', suave: '150 mg al día, con la cena', plena: '150 mg, 2 veces al día, con comida y cena (300 mg)', ojo: 'Puede dar ardor o reflujo. Mira los mg de tu bote: cada marca es distinta. No tomar en embarazo.' },
+  { k: 'bismuto', n: 'Bismuto', rol: 'Capta el sulfuro', para: 'Se une al sulfuro de hidrógeno y reduce el gas con olor a azufre. Es la pieza específica de tu tipo de SIBO.', suave: 'La pauta de tu guía: 262 mg, 4 veces al día', plena: 'Igual, 262 mg 4 veces al día', ojo: 'Solo si tu médico lo confirma. Si usas Gastrodenol 120 mg es un medicamento, con su propia pauta en ayunas: sigue la receta y no lo sumes a otro bismuto. Máximo 2 meses y después al menos 2 meses de descanso. No tomar con enfermedad renal ni en embarazo; el subsalicilato, tampoco con alergia a la aspirina. Oscurece las heces: es normal.' },
+  { k: 'molibdeno', n: 'Molibdeno', rol: 'Cofactor del azufre', para: 'Mineral que usan las enzimas que transforman los compuestos de azufre.', suave: '150 µg, 2 veces al día, con desayuno y cena', plena: 'Igual, 150 µg 2 veces al día', ojo: 'No pases de 600 µg al día sumando todos tus suplementos.' }
+];
+B.FUERA = [
+  ['Alicina', 'Viene del ajo y es un compuesto azufrado. Tu guía la ve más útil en el SIBO de metano; en el de sulfuro no la elegiría.'],
+  ['Neem', 'Datos de seguridad escasos, con avisos sobre el hígado y la fertilidad. No añade lo suficiente a berberina y orégano.'],
+  ['Cleanintest', 'Es una mezcla de plantas. No la sumes a esta ronda sin comparar etiquetas: podrías duplicar dosis. Es una alternativa si tu nutricionista la prefiere.'],
+  ['Betaína HCl', 'Es ácido. Tu propia guía pide consultarla antes con el médico.']
+];
+B.PLANES = {
+  ronda: { n: 'Ronda herbal', d: '6 semanas, solo ante una recaída confirmada', fases: [
+    { n: 'Inicio suave', sem: 'Semanas 1 y 2', hasta: 14, t: [['bismuto', 'Bismuto', '262 mg', 'desayuno'], ['molibdeno', 'Molibdeno', '150 µg', 'desayuno'], ['berberina', 'Berberina', '500 mg', 'comida'], ['bismuto', 'Bismuto', '262 mg', 'comida'], ['bismuto', 'Bismuto', '262 mg', 'merienda'], ['oregano', 'Orégano emulsionado', '150 mg', 'cena'], ['bismuto', 'Bismuto', '262 mg', 'cena'], ['molibdeno', 'Molibdeno', '150 µg', 'cena']] },
+    { n: 'Dosis plena', sem: 'Semanas 3 a 6', hasta: 42, t: [['berberina', 'Berberina', '500 mg', 'desayuno'], ['bismuto', 'Bismuto', '262 mg', 'desayuno'], ['molibdeno', 'Molibdeno', '150 µg', 'desayuno'], ['berberina', 'Berberina', '500 mg', 'comida'], ['oregano', 'Orégano emulsionado', '150 mg', 'comida'], ['bismuto', 'Bismuto', '262 mg', 'comida'], ['bismuto', 'Bismuto', '262 mg', 'merienda'], ['berberina', 'Berberina', '500 mg', 'cena'], ['oregano', 'Orégano emulsionado', '150 mg', 'cena'], ['bismuto', 'Bismuto', '262 mg', 'cena'], ['molibdeno', 'Molibdeno', '150 µg', 'cena']] }] },
+  post: { n: 'Reparación', d: 'De 2 a 3 meses, al terminar la ronda', fases: [{ n: 'Reparar la mucosa', sem: 'Meses 1 a 3', hasta: 90, t: [['glutamina', 'L-glutamina en agua', '5 g', 'ayunas'], ['jengibre', 'Jengibre', '1 cápsula', 'comida'], ['kefir', 'Kéfir sin lactosa', '1 vaso pequeño', 'merienda']] }] },
+  mant: { n: 'Mantenimiento', d: 'Sin fecha de fin, cuando estás bien', fases: [{ n: 'Prevenir recaídas', sem: 'Continuo', hasta: 1e9, t: [['jengibre', 'Jengibre', '1 cápsula', 'comida'], ['kefir', 'Kéfir sin lactosa', '1 vaso pequeño', 'merienda']] }] }
+};
+B.CHECK = ['Mi médico o mi nutricionista cree que es una recaída y está de acuerdo con la ronda', 'No estoy embarazada, ni buscándolo, ni dando el pecho', 'No tomo medicación (tampoco anticonceptivos), o ya la he revisado con el farmacéutico', 'No tengo problemas de riñón, hígado o corazón, diabetes ni alergia a la aspirina', 'Han pasado al menos 2 meses desde mi último tratamiento con bismuto'];
+B.SINT = ['Hinchazón', 'Gas con olor a azufre', 'Dolor', 'Cansancio o niebla'];
