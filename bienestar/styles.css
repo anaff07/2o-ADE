@@ -91,3 +91,5 @@ table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;p
 .corch{text-transform:uppercase}.tile .t .corch{font-size:22px}.cover.dep h1{font-size:clamp(36px,11vw,60px)}
 a.tile.medio[href^="#entreno"]::after{background:#171412a6}
 .cover.baja.dep::after{background:#17141280}.ej~h2 small,h2[id^=b] small{font-size:20px}
+.cover.col{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:0;height:min(64vh,520px);background:var(--bg)}.cover.col.c3{grid-template:1fr 1fr/1.25fr 1fr}.cover.col.c3 img:first-child{grid-row:1/3}
+.cover.col img{position:static;min-height:0;height:100%;object-position:50% 50%}.cover.dep.col::after{background:#17141247}.cover.dep.col h1{text-shadow:0 0 24px #171412b3;position:absolute;inset:0;margin:auto;height:max-content;text-align:center}
